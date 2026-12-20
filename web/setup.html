@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="referrer" content="no-referrer">
+  <title data-i18n="auth_setup_doc_title">dango — Initial Setup</title>
+  <link rel="icon" type="image/svg+xml" href="dango.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="i18n.css">
+  <meta name="dango-default-theme" content="dango-sakura">
+  <script>
+    (function() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var themeParam = params.get('theme');
+        var metaTheme = document.querySelector('meta[name="dango-default-theme"]')?.getAttribute('content');
+        var envTheme = window.__DANGO_THEME__;
+        var activeTheme = themeParam || localStorage.getItem('dango_theme') || metaTheme || envTheme || 'dango-sakura';
+        if (activeTheme) {
+          document.documentElement.setAttribute('data-theme', activeTheme);
+          if (themeParam) {
+            localStorage.setItem('dango_theme', themeParam);
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="auth-page">
+
+  <div class="auth-box">
+    
+    <!-- Brand Header -->
+    <header class="auth-brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 800 800" width="24" height="24" class="dango-logo-svg" aria-label="Dango Logo">
+          <circle class="d1" cx="200" cy="202" r="142"/>
+          <circle class="d2" cx="355" cy="357" r="142"/>
+          <circle class="d3" cx="510" cy="513" r="142"/>
+        </svg>
+      </div>
+      <div>
+        <div style="display: flex; align-items: center; gap: 0.4rem;">
+          <span class="brand-title" data-i18n="app_brand_title">dango</span>
+          <span class="brand-badge">SETUP</span>
+        </div>
+        <div class="brand-tag">daikazoku daemon</div>
+      </div>
+    </header>
+
+    <!-- Setup Card -->
+    <main class="auth-card">
+      <div class="auth-card-tag" data-i18n="auth_setup_tag">INITIAL SETUP</div>
+      <h1 class="auth-card-title" data-i18n="auth_setup_title">Create Administrator</h1>
+      <p class="auth-card-desc" data-i18n="auth_setup_description">Set up your master administrative account to initialize the daemon. All authentication and state remain local.</p>
+
+      <!-- Alert Banner -->
+      <div id="setup-alert" class="alert alert-danger" style="display: none; margin-bottom: 1.15rem; font-size: 0.8125rem; padding: 0.65rem 0.85rem; align-items: center; gap: 0.5rem;" role="alert">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span id="setup-alert-text"></span>
+      </div>
+
+      <form id="form-setup" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="username" data-i18n="auth_username">Username</label>
+          <input type="text" id="username" class="form-control" placeholder="e.g. admin" required autofocus autocomplete="username" autocapitalize="none" spellcheck="false">
+          <span class="form-hint" data-i18n="auth_username_hint">3 to 32 characters, lowercase letters, numbers, hyphens</span>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="password" data-i18n="auth_password">Password</label>
+            <div class="password-wrapper">
+              <input type="password" id="password" class="form-control" placeholder="••••••••••••" required minlength="8" autocomplete="new-password" style="padding-right: 2.75rem;">
+              <button type="button" class="btn-eye-toggle" onclick="togglePwd('password', 'eye-1')" data-i18n-title="auth_show_password" data-i18n-aria-label="auth_show_password" title="Show/hide password" aria-label="Toggle password visibility">
+                <svg id="eye-1" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+            <span class="form-hint" data-i18n="auth_password_hint">Min 8 characters</span>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="confirm-password" data-i18n="auth_confirm_password">Confirm Password</label>
+            <div class="password-wrapper">
+              <input type="password" id="confirm-password" class="form-control" placeholder="••••••••••••" required minlength="8" autocomplete="new-password" style="padding-right: 2.75rem;">
+              <button type="button" class="btn-eye-toggle" onclick="togglePwd('confirm-password', 'eye-2')" data-i18n-title="auth_show_password" data-i18n-aria-label="auth_show_password" title="Show/hide password" aria-label="Toggle password visibility">
+                <svg id="eye-2" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-submit" class="btn btn-primary" style="width: 100%; margin-top: 1.5rem; justify-content: center;">
+          <span data-i18n="auth_setup_action">Create Account & Get Started</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </form>
+    </main>
+
+    <!-- Footer -->
+    <footer class="auth-footer">
+      <span>dango v1.0.0</span>
+      <span>&bull;</span>
+      <span>sovereign anime sync daemon</span>
+    </footer>
+
+  </div>
+
+  <script src="i18n.js"></script>
+  <script>
+    const t = (key, fallback, params) => window.DangoI18n.t(key, fallback, params);
+    window.DangoI18n.init("en").catch(error => console.warn("Dango translations:", error));
+    function togglePwd(inputId, iconId) {
+      const input = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (input.type === "password") {
+        input.type = "text";
+        icon.innerHTML = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>`;
+      } else {
+        input.type = "password";
+        icon.innerHTML = `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"></path><circle cx="12" cy="12" r="3"></circle>`;
+      }
+    }
+
+    function showAlert(msg) {
+      const alert = document.getElementById('setup-alert');
+      document.getElementById('setup-alert-text').textContent = msg;
+      alert.style.display = 'flex';
+    }
+
+    function hideAlert() {
+      document.getElementById('setup-alert').style.display = 'none';
+    }
+
+    document.getElementById('form-setup').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert();
+
+      const user = document.getElementById('username').value.trim();
+      const pwd = document.getElementById('password').value;
+      const confirm = document.getElementById('confirm-password').value;
+
+      if (!user) { showAlert(t('auth_username_required', 'Username is required.')); return; }
+      if (user.length < 3) { showAlert(t('auth_username_short', 'Username must be at least 3 characters.')); return; }
+      if (pwd.length < 8) { showAlert(t('auth_password_short', 'Password must be at least 8 characters.')); return; }
+      if (pwd !== confirm) { showAlert(t('auth_password_mismatch', 'Passwords do not match.')); return; }
+
+      const btn = document.getElementById('btn-submit');
+      const origText = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = t('auth_creating', 'Creating administrator account...');
+
+      try {
+        const res = await fetch('/api/v1/setup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: user,
+            password: pwd
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          if (data.error && data.error.includes('already set up')) {
+            window.location.href = '/login.html';
+            return;
+          }
+          throw new Error(data.error || t('auth_setup_error', 'Could not create the administrator account.'));
+        }
+
+        // Successfully created and session cookie set -> Redirect to app
+        window.location.href = '/';
+      } catch (err) {
+        showAlert(err.message || t('auth_setup_error', 'Could not create the administrator account.'));
+        btn.disabled = false;
+        btn.innerHTML = origText;
+      }
+    });
+
+    // If already set up, redirect directly
+    (async function checkExisting() {
+      try {
+        const res = await fetch('/api/v1/auth/me');
+        if (res.ok) {
+          window.location.href = '/';
+        }
+      } catch (_) {}
+    })();
+  </script>
+
+</body>
+</html>

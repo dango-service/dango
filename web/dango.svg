@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <style>
+    :root {
+      --dango-1: #FBB1E3;
+      --dango-2: #FFD782;
+      --dango-3: #A8D38A;
+    }
+    .d1 { fill: var(--dango-1, #FBB1E3); }
+    .d2 { fill: var(--dango-2, #FFD782); }
+    .d3 { fill: var(--dango-3, #A8D38A); }
+  </style>
+  <circle class="d1" cx="200" cy="202" r="142"/>
+  <circle class="d2" cx="355" cy="357" r="142"/>
+  <circle class="d3" cx="510" cy="513" r="142"/>
+</svg>

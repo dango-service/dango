@@ -1,0 +1,144 @@
+name: Build and Publish Docker Image
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version tag without leading v (e.g. 0.1.0)'
+        required: true
+        default: '0.1.0'
+      push:
+        description: 'Push multi-arch image to GHCR'
+        type: boolean
+        required: true
+        default: true
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  test:
+    name: Go & Web Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Run full Go test suite
+        run: go test -mod=vendor -count=1 ./...
+
+      - name: Run Go vet
+        run: go vet -mod=vendor ./...
+
+      - name: Verify vendored SDK snapshots match go.mod
+        run: python3 scripts/check_sdk_snapshots.py
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run frontend unit & translation checks
+        run: |
+          node --test web/*.test.mjs
+          node web/check_translations.mjs
+
+  docker:
+    name: Build & Publish Container
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta-version.outputs.version }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release version
+        id: meta-version
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            ver="${{ inputs.version }}"
+          else
+            ver="${GITHUB_REF_NAME#v}"
+          fi
+          ver="${ver#v}"
+          echo "version=${ver}" >> "$GITHUB_OUTPUT"
+
+      - name: Compute source verification checksums
+        id: source-hash
+        shell: bash
+        run: |
+          mkdir -p dist-verify
+          git ls-files -z | xargs -0 sha256sum | sort -k2 > dist-verify/SHA256SUMS.txt
+          sha256sum dist-verify/SHA256SUMS.txt | awk '{print "tree_sha256=" $1}' >> "$GITHUB_OUTPUT"
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.push }}
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=${{ steps.meta-version.outputs.version }}
+            type=raw,value=v${{ steps.meta-version.outputs.version }}
+            type=raw,value=latest,enable=${{ !contains(steps.meta-version.outputs.version, '-') }}
+
+      - name: Build and push Docker image
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.event_name != 'workflow_dispatch' || inputs.push }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            VERSION=${{ steps.meta-version.outputs.version }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Write verification summary
+        shell: bash
+        run: |
+          {
+            echo "version=${{ steps.meta-version.outputs.version }}"
+            echo "commit=${GITHUB_SHA}"
+            echo "source_tree_sha256=${{ steps.source-hash.outputs.tree_sha256 }}"
+            echo "image_digest=${{ steps.build.outputs.digest }}"
+          } > dist-verify/release-manifest.txt
+          cat dist-verify/release-manifest.txt >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload release verification checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-verification-v${{ steps.meta-version.outputs.version }}
+          path: dist-verify/

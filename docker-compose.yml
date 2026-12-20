@@ -1,0 +1,22 @@
+services:
+  dango:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dango
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    environment:
+      DANGO_PORT: "8787"
+      DANGO_DB_PATH: /data/dango.db
+      DANGO_DATA_DIR: /data
+      DANGO_SECRET_KEY: ${DANGO_SECRET_KEY:?Set DANGO_SECRET_KEY in your untracked .env file}
+      DANGO_DEV_MODE: "false"
+      DANGO_DEBUG: "false"
+    volumes:
+      - dango-data:/data
+
+volumes:
+  dango-data:
+    driver: local

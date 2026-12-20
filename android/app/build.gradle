@@ -1,0 +1,49 @@
+plugins { id 'com.android.application' }
+
+def signingFile = rootProject.file('signing.properties')
+def upload = new Properties()
+if (signingFile.exists()) signingFile.withInputStream { upload.load(it) }
+
+android {
+    namespace 'cat.hichamlaaouni.dango'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    defaultConfig {
+        applicationId 'cat.hichamlaaouni.dango'
+        minSdk 26
+        targetSdk 36
+        versionCode 3
+        versionName '1.0.2'
+    }
+    signingConfigs {
+        if (signingFile.exists()) {
+            uploadKey {
+                storeFile file(upload.getProperty('storeFile'))
+                storePassword upload.getProperty('storePassword')
+                keyAlias upload.getProperty('keyAlias')
+                keyPassword upload.getProperty('keyPassword')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (signingFile.exists()) signingConfig signingConfigs.uploadKey
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+dependencies { testImplementation 'junit:junit:4.13.2' }
+
+def hostScripts = layout.buildDirectory.dir('generated/hostScripts')
+tasks.register('syncHostScripts', Copy) {
+    from(rootProject.file('../web/login.js'))
+    into(hostScripts)
+}
+android.sourceSets.main.assets.srcDir(hostScripts)
+tasks.named('preBuild').configure { dependsOn('syncHostScripts') }
