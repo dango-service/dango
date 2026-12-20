@@ -878,6 +878,11 @@ func (d *Dispatcher) resolveMangaID(ctx context.Context, client *gomal.Client, i
 		}
 		for _, edge := range results.Data {
 			node := edge.Node
+			if aniID > 0 && d.mappingsSvc != nil && d.mappingsSvc.IsLoaded() {
+				if existing := d.mappingsSvc.FindByMALForType(node.ID, item.MediaType); existing != nil && existing.AniListID > 0 && existing.AniListID != aniID {
+					continue
+				}
+			}
 			titles := []string{node.Title}
 			if node.AlternativeTitles != nil {
 				if node.AlternativeTitles.En != "" {
@@ -903,7 +908,11 @@ func (d *Dispatcher) resolveMangaID(ctx context.Context, client *gomal.Client, i
 	if len(candidates) == 0 && model.IsReadingMediaType(item.MediaType) {
 		return 0, resolution.NovelCatalogMissing(ctx, d.db, item, "mal", queries[0], true)
 	}
-	selected, err := resolution.ResolveWithAliases(ctx, d.db, item, "mal", queries[0], queries[1:], candidates)
+	resolveItem := *item
+	if resolveItem.Year == 0 && aniRecord != nil && aniRecord.Year > 0 {
+		resolveItem.Year = aniRecord.Year
+	}
+	selected, err := resolution.ResolveWithAliases(ctx, d.db, &resolveItem, "mal", queries[0], queries[1:], candidates)
 	if err != nil {
 		return 0, err
 	}

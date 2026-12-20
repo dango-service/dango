@@ -732,10 +732,19 @@ func (d *Dispatcher) resolveMedia(ctx context.Context, client *anilist.Client, i
 		return nil, reviewErr
 	}
 
+	sourceMALID := 0
+	if model.IsReadingMediaType(item.MediaType) && strings.HasPrefix(strings.ToLower(strings.TrimSpace(item.MediaItemID)), "mal:") {
+		if id, err := strconv.Atoi(strings.TrimPrefix(strings.ToLower(strings.TrimSpace(item.MediaItemID)), "mal:")); err == nil && id > 0 {
+			sourceMALID = id
+		}
+	}
 	candidates := make([]resolution.Candidate, 0, len(results))
 	byID := make(map[string]*anilist.Media, len(results))
 	for i := range results {
 		m := &results[i]
+		if sourceMALID > 0 && m.IDMal != nil && *m.IDMal > 0 && *m.IDMal != sourceMALID {
+			continue
+		}
 		titles := []string{m.Title.Romaji}
 		if m.Title.English != nil {
 			titles = append(titles, *m.Title.English)
