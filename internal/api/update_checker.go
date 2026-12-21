@@ -46,7 +46,7 @@ func (s *Server) currentVersionString() string {
 	if s.cfg != nil && strings.TrimSpace(s.cfg.Version) != "" {
 		return strings.TrimSpace(s.cfg.Version)
 	}
-	return "0.1.0"
+	return "dev"
 }
 
 func (s *Server) handleUpdateCheck(w http.ResponseWriter, r *http.Request) {

@@ -895,13 +895,14 @@ function formatAge(dateStr) {
   const now = new Date();
   const diffSec = Math.floor((now - date) / 1000);
 
+  if (diffSec < 5) return "just now";
   if (diffSec < 60) return `${diffSec}s ago`;
   const diffMin = Math.floor(diffSec / 60);
   if (diffMin < 60) return `${diffMin}m ago`;
   const diffHours = Math.floor(diffMin / 60);
-  if (diffHours < 24) return `${diffHours} hours`;
+  if (diffHours < 24) return diffHours === 1 ? "1 hour ago" : `${diffHours} hours ago`;
   const diffDays = Math.floor(diffHours / 24);
-  return `${diffDays} days`;
+  return diffDays === 1 ? "1 day ago" : `${diffDays} days ago`;
 }
 
 // Application status and topbar state.
@@ -915,6 +916,14 @@ async function loadDashboardData() {
     }
 
     const data = await statusRes.json();
+
+    if (data.version) {
+      const label = data.version === "dev" ? "dev" : `v${String(data.version).replace(/^v/, "")}`;
+      const sidebarVer = document.getElementById("sidebar-version");
+      if (sidebarVer) sidebarVer.textContent = label;
+      const aboutVer = document.getElementById("about-version-value");
+      if (aboutVer) aboutVer.textContent = label;
+    }
 
     if (data.plex_configured !== undefined) {
       window.isPlexConfigured = !!data.plex_configured;

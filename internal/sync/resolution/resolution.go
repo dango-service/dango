@@ -317,6 +317,9 @@ func ResolveWithAliases(ctx context.Context, db *database.DB, item *model.Outbox
 	}
 	candidates = filtered
 	if len(candidates) == 0 {
+		if model.IsReadingMediaType(item.MediaType) {
+			return "", NovelCatalogMissing(ctx, db, item, tracker, query, true)
+		}
 		if err := createUnmatchedTitleReview(ctx, db, item, tracker, query); err != nil {
 			return "", fmt.Errorf("create %s unmatched-title review: %w", tracker, err)
 		}
@@ -351,6 +354,10 @@ func ResolveWithAliases(ctx context.Context, db *database.DB, item *model.Outbox
 		unique = append(unique, candidate)
 	}
 	bestIndex, bestScore, secondScore := -1, -1.0, -1.0
+	const (
+		readingMaxYearGap        = 1
+		readingMinRawTitleScore  = 0.50
+	)
 	for i, candidate := range unique {
 		if candidate.ID == "" || candidate.Title == "" {
 			continue
@@ -358,19 +365,32 @@ func ResolveWithAliases(ctx context.Context, db *database.DB, item *model.Outbox
 		if !compatibleType(item.MediaType, candidate.Type) {
 			continue
 		}
+		isReading := model.IsReadingMediaType(item.MediaType)
+		if isReading && item.Year > 0 && candidate.Year > 0 {
+			diff := item.Year - candidate.Year
+			if diff < 0 {
+				diff = -diff
+			}
+			if diff > readingMaxYearGap {
+				continue
+			}
+		}
 		score := 0.0
 		sourceTitles := append([]string{query}, queryAliases...)
 		candidateTitles := append([]string{candidate.Title}, candidate.Titles...)
 		for _, sourceTitle := range sourceTitles {
 			for _, candidateTitle := range candidateTitles {
 				aliasScore := matcher.Similarity(sourceTitle, candidateTitle)
-				if model.IsReadingMediaType(item.MediaType) {
+				if isReading {
 					aliasScore = matcher.ReadingTitleSimilarity(sourceTitle, candidateTitle)
 				}
 				if aliasScore > score {
 					score = aliasScore
 				}
 			}
+		}
+		if isReading && score < readingMinRawTitleScore {
+			continue
 		}
 		// Prefer the same release year when titles collide. For general TV and
 		// movies, a conflicting known year is strong evidence of a different
@@ -395,10 +415,7 @@ func ResolveWithAliases(ctx context.Context, db *database.DB, item *model.Outbox
 	}
 	if bestIndex < 0 {
 		if model.IsReadingMediaType(item.MediaType) {
-			if err := createUnmatchedTitleReview(ctx, db, item, tracker, query); err != nil {
-				return "", err
-			}
-			return "", fmt.Errorf("%w: no catalog candidate matches source format %q", ErrNeedsReview, item.MediaType)
+			return "", NovelCatalogMissing(ctx, db, item, tracker, query, true)
 		}
 		return "", fmt.Errorf("%s returned candidates without usable IDs or titles", tracker)
 	}
@@ -432,6 +449,10 @@ func ResolveWithAliases(ctx context.Context, db *database.DB, item *model.Outbox
 			}
 		}
 		return best.ID, nil
+	}
+
+	if model.IsReadingMediaType(item.MediaType) && rules.NovelSkipMissingReview {
+		return "", NovelCatalogMissing(ctx, db, item, tracker, query, true)
 	}
 
 	metadata, _ := json.Marshal(map[string]any{

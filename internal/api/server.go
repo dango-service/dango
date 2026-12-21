@@ -1536,14 +1536,9 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	ver := "0.1.0"
-	if s.cfg != nil && strings.TrimSpace(s.cfg.Version) != "" {
-		ver = strings.TrimSpace(s.cfg.Version)
-	}
-
 	resp := map[string]any{
 		"status":              "online",
-		"version":             ver,
+		"version":             s.currentVersionString(),
 		"sync_paused":         s.isPaused.Load(),
 		"dry_run":             s.isDryRun.Load(),
 		"plex_configured":     hasPlex,
