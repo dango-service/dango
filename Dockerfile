@@ -8,7 +8,7 @@ WORKDIR /app
 # Copy repository (including vendor directory)
 COPY . .
 
-ARG VERSION=0.1.0
+ARG VERSION=0.1.1
 RUN CGO_ENABLED=0 GOOS=linux go build -mod=vendor -trimpath -ldflags="-s -w -X main.version=${VERSION}" -o /bin/dango ./cmd/dango
 
 # Minimal production runtime image

@@ -21,7 +21,7 @@ import (
 	"github.com/dango-service/dango/internal/sync"
 )
 
-var version = "0.1.0"
+var version = "0.1.1"
 
 func main() {
 	cfg := config.Load()
