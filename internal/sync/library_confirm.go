@@ -136,6 +136,17 @@ func (m *MultiDispatcher) syncConfirmedLibraryEntry(ctx context.Context, item *m
 	if mapped == nil && entry.TMDBID != nil && m.mappingsSvc != nil && m.mappingsSvc.IsLoaded() {
 		mapped = m.mappingsSvc.FindByTMDB(*entry.TMDBID, item.SeasonNumber)
 	}
+	// Season 0 often mixes movies, OVAs, and unrelated shorts under the same TVDB ID.
+	// Never enrich a confirmed tracker entry with IDs from a different catalog work.
+	if mapped != nil {
+		if entry.AniListID != nil && mapped.AniListID > 0 && mapped.AniListID != *entry.AniListID {
+			mapped = nil
+		} else if entry.MALID != nil && mapped.MALID > 0 && mapped.MALID != *entry.MALID {
+			mapped = nil
+		} else if item.SeasonNumber == 0 && (entry.AniListID == nil && entry.MALID == nil) {
+			mapped = nil
+		}
+	}
 	if mapped != nil {
 		if entry.AniListID == nil && mapped.AniListID > 0 {
 			id := mapped.AniListID
