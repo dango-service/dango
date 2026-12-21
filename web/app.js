@@ -917,6 +917,14 @@ async function loadDashboardData() {
 
     const data = await statusRes.json();
 
+    if (data.version) {
+      const label = data.version === "dev" ? "dev" : `v${String(data.version).replace(/^v/, "")}`;
+      const sidebarVer = document.getElementById("sidebar-version");
+      if (sidebarVer) sidebarVer.textContent = label;
+      const aboutVer = document.getElementById("about-version-value");
+      if (aboutVer) aboutVer.textContent = label;
+    }
+
     if (data.plex_configured !== undefined) {
       window.isPlexConfigured = !!data.plex_configured;
       window.isJellyfinConfigured = !!data.jellyfin_configured;

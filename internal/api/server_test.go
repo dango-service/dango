@@ -132,7 +132,7 @@ func TestServer_SetupAndAuthFlow(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &statusResp); err != nil {
 		t.Fatalf("failed to decode status json: %v", err)
 	}
-	if statusResp["status"] != "online" || statusResp["version"] != "0.1.0" {
+	if statusResp["status"] != "online" || statusResp["version"] == "" {
 		t.Errorf("unexpected status response: %+v", statusResp)
 	}
 

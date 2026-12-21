@@ -1,6 +1,6 @@
 # AGENTS.md — Strict Guidelines for AI Agents and Contributors
 
-This repository contains **Dango (`v0.1.0`)**, a pure Go (`CGO_ENABLED=0`) daemon that synchronizes watch history, reading progress, ratings, and watchlists between local sources (**Plex**, **Jellyfin**, **Silo**, **Webhooks / Scrobble API**) and trackers (**AniList**, **MyAnimeList**, **Trakt**, **Simkl**).
+This repository contains **Dango**, a pure Go (`CGO_ENABLED=0`) daemon that synchronizes watch history, reading progress, ratings, and watchlists between local sources (**Plex**, **Jellyfin**, **Silo**, **Webhooks / Scrobble API**) and trackers (**AniList**, **MyAnimeList**, **Trakt**, **Simkl**).
 
 Before editing code or answering questions about this project, follow **all** rules in this document.
 
