@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Dango — Offline</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-app: #120d11;
+      --bg-card: #1c141a;
+      --bg-subtle: #221820;
+      --border-default: #38222f;
+      --border-active: #d98289;
+      --text-main: #fff2f5;
+      --text-secondary: #c9afba;
+      --text-muted: #826673;
+      --accent: #d98289;
+      --accent-text: #240a15;
+      --badge-bg: #2e080f;
+      --badge-bd: #590202;
+      --badge-tx: #f57d89;
+      --ok-tx: #a3c957;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(20px, env(safe-area-inset-top, 0px)) 20px max(24px, env(safe-area-inset-bottom, 0px));
+      background: radial-gradient(circle at top, #21151e 0%, var(--bg-app) 58%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: 20px;
+      padding: 28px 24px 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+    }
+    .logo {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 16px;
+      display: block;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--badge-bd);
+      background: var(--badge-bg);
+      color: var(--badge-tx);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 1.35rem;
+      line-height: 1.25;
+    }
+    p {
+      margin: 0 0 18px;
+      color: var(--text-secondary);
+      font-size: .92rem;
+      line-height: 1.5;
+    }
+    .status {
+      min-height: 20px;
+      margin: 0 0 14px;
+      font-size: .82rem;
+      color: var(--text-muted);
+    }
+    .status.online { color: var(--ok-tx); }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    button {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 12px;
+      font: inherit;
+      font-size: .94rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform .08s ease, opacity .15s ease;
+    }
+    button:active { transform: scale(.98); }
+    .primary {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+    .primary:disabled { opacity: .6; cursor: default; }
+    .meta {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-default);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: .74rem;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <svg class="logo" viewBox="0 0 800 800" aria-hidden="true">
+      <circle fill="#f7aab0" cx="200" cy="202" r="142"/>
+      <circle fill="#fff2f5" cx="355" cy="357" r="142"/>
+      <circle fill="#d98289" cx="510" cy="513" r="142"/>
+    </svg>
+    <div class="badge"><span class="dot"></span><span id="badge-text">Offline</span></div>
+    <h1 id="title">No connection to Dango</h1>
+    <p id="desc">Check your internet connection or make sure your Dango server is running and reachable.</p>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+    <div class="actions">
+      <button type="button" id="retry-btn" class="primary">Retry</button>
+    </div>
+    <div id="meta" class="meta"></div>
+  </main>
+  <script>
+    (() => {
+      const copy = {
+        es: {
+          badge: 'Sin conexión',
+          title: 'Sin conexión con Dango',
+          desc: 'Comprueba tu conexión a internet o asegúrate de que tu servidor Dango esté encendido y accesible.',
+          retry: 'Reintentar',
+          checking: 'Comprobando conexión…',
+          back: 'Conexión recuperada. Recargando…'
+        },
+        ca: {
+          badge: 'Sense connexió',
+          title: 'Sense connexió amb Dango',
+          desc: 'Comprova la teva connexió a internet o assegura’t que el servidor Dango estigui engegat i accessible.',
+          retry: 'Torna-ho a provar',
+          checking: 'Comprovant la connexió…',
+          back: 'Connexió recuperada. Recarregant…'
+        },
+        en: {
+          badge: 'Offline',
+          title: 'No connection to Dango',
+          desc: 'Check your internet connection or make sure your Dango server is running and reachable.',
+          retry: 'Retry',
+          checking: 'Checking connection…',
+          back: 'Connection restored. Reloading…'
+        }
+      };
+      const rawLang = (navigator.language || 'en').slice(0, 2).toLowerCase();
+      const lang = copy[rawLang] ? rawLang : 'en';
+      const strings = copy[lang];
+      document.documentElement.lang = lang;
+      document.getElementById('badge-text').textContent = strings.badge;
+      document.getElementById('title').textContent = strings.title;
+      document.getElementById('desc').textContent = strings.desc;
+      const retryBtn = document.getElementById('retry-btn');
+      const statusEl = document.getElementById('status');
+      const metaEl = document.getElementById('meta');
+      retryBtn.textContent = strings.retry;
+      metaEl.textContent = location.origin !== 'null' ? location.host : '';
+
+      let busy = false;
+      function retry() {
+        if (busy) return;
+        busy = true;
+        retryBtn.disabled = true;
+        statusEl.className = 'status';
+        statusEl.textContent = strings.checking;
+        fetch(location.href, { method: 'GET', cache: 'no-store' })
+          .then(res => {
+            if (res.ok || (res.status >= 300 && res.status < 500)) {
+              statusEl.className = 'status online';
+              statusEl.textContent = strings.back;
+              location.reload();
+              return;
+            }
+            busy = false;
+            retryBtn.disabled = false;
+            statusEl.textContent = `HTTP ${res.status}`;
+          })
+          .catch(() => {
+            busy = false;
+            retryBtn.disabled = false;
+            statusEl.textContent = strings.badge;
+          });
+      }
+      retryBtn.addEventListener('click', retry);
+      window.addEventListener('online', retry);
+    })();
+  </script>
+</body>
+</html>

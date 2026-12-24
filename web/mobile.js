@@ -2,6 +2,9 @@
 (() => {
   // The Android host already reserves system-bar and keyboard insets outside the WebView.
   document.documentElement.toggleAttribute('data-native-insets', /\bDangoApp\/\d+(?:\.\d+)+(?:\s|$)/.test(navigator.userAgent));
+  if ('serviceWorker' in navigator && !document.documentElement.hasAttribute('data-native-insets')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}), { once: true });
+  }
   const compact = matchMedia('(max-width: 1100px)');
   const selected = new Set();
   let selecting = false, batchBusy = false, activeEditor = null, returnFocus = null, tokenAnchor = null, currentRoute = '';

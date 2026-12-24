@@ -8,6 +8,10 @@ import android.animation.ValueAnimator;
 import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.net.ConnectivityManager;
+import android.net.Network;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -33,12 +37,23 @@ import android.widget.TextView;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public final class MainActivity extends Activity {
     private static final int BACKGROUND = Color.rgb(18, 13, 17);
+    private static final int CARD = Color.rgb(28, 20, 26);
+    private static final int SUBTLE = Color.rgb(34, 24, 32);
+    private static final int BORDER = Color.rgb(56, 34, 47);
+    private static final int ACCENT = Color.rgb(217, 130, 137);
+    private static final int ACCENT_TEXT = Color.rgb(36, 10, 21);
     private static final int TEXT = Color.rgb(255, 242, 245);
+    private static final int TEXT_SECONDARY = Color.rgb(201, 175, 186);
+    private static final int TEXT_MUTED = Color.rgb(130, 102, 115);
+    private static final int BADGE_BG = Color.rgb(46, 8, 15);
+    private static final int BADGE_BORDER = Color.rgb(89, 2, 2);
+    private static final int BADGE_TEXT = Color.rgb(245, 125, 137);
     private final ExecutorService network = Executors.newSingleThreadExecutor();
     private LinearLayout root;
     private FrameLayout content;
@@ -47,6 +62,9 @@ public final class MainActivity extends Activity {
     private WebView popup;
     private FrameLayout loading;
     private AnimatorSet loadingAnimation;
+    private View errorPanel;
+    private boolean showingError;
+    private ConnectivityManager.NetworkCallback reconnectCallback;
     private String server;
     private int connectionGeneration;
     private String loginScript;
@@ -88,7 +106,25 @@ public final class MainActivity extends Activity {
     private Button button(String value, View.OnClickListener action) {
         Button button = new Button(this); button.setText(value); button.setAllCaps(false); button.setMinHeight(dp(48)); button.setOnClickListener(action); return button;
     }
+    private void clearErrorOverlay() {
+        unregisterReconnectCallback();
+        if (errorPanel != null && content != null) content.removeView(errorPanel);
+        errorPanel = null;
+        showingError = false;
+        if (web != null) web.setVisibility(View.VISIBLE);
+    }
+
+    private void unregisterReconnectCallback() {
+        if (reconnectCallback == null) return;
+        ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        if (cm != null) {
+            try { cm.unregisterNetworkCallback(reconnectCallback); } catch (IllegalArgumentException ignored) {}
+        }
+        reconnectCallback = null;
+    }
+
     private void closeWebViews() {
+        clearErrorOverlay();
         if (loadingAnimation != null) loadingAnimation.cancel();
         loading = null; loadingAnimation = null;
         if (popup != null) { popup.destroy(); popup = null; }
@@ -227,21 +263,47 @@ public final class MainActivity extends Activity {
                 }
                 return !("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme));
             }
-            @Override public void onPageStarted(WebView source, String url, android.graphics.Bitmap favicon) { if (!isPopup && source == web) showLoading(); }
-            @Override public void onPageCommitVisible(WebView source, String url) { if (!isPopup && source == web) hideLoading(); installHostUI(source); }
+            @Override public void onPageStarted(WebView source, String url, android.graphics.Bitmap favicon) {
+                if (!isPopup && source == web && !showingError) showLoading();
+            }
+            @Override public void onPageCommitVisible(WebView source, String url) {
+                if (!isPopup && source == web) {
+                    if (url != null && !url.startsWith("chrome-error://") && !url.equals("about:blank") && !showingError) {
+                        clearErrorOverlay();
+                        hideLoading();
+                    }
+                    installHostUI(source);
+                }
+            }
             @Override public void onPageFinished(WebView source, String url) {
-                if (!isPopup && source == web) { hideLoading(); installHostUI(source); }
+                if (!isPopup && source == web) {
+                    if (!showingError && url != null && !url.startsWith("chrome-error://")) hideLoading();
+                    installHostUI(source);
+                }
                 CookieManager.getInstance().flush();
             }
             @Override public void onReceivedSslError(WebView source, android.webkit.SslErrorHandler handler, android.net.http.SslError error) {
                 handler.cancel();
-                if (!isPopup) showConnectionError("The server's TLS certificate could not be verified.");
+                if (!isPopup) showConnectionError("TLS", offlineText("tls_title"), offlineText("tls_desc"), false);
             }
             @Override public void onReceivedError(WebView source, WebResourceRequest request, WebResourceError error) {
-                if (request.isForMainFrame() && !isPopup) showConnectionError("Could not load your Dango server.");
+                if (!request.isForMainFrame() || isPopup) return;
+                int code = error.getErrorCode();
+                if (code == WebViewClient.ERROR_HOST_LOOKUP) {
+                    showConnectionError("DNS", offlineText("dns_title"), offlineText("dns_desc"), true);
+                } else if (code == WebViewClient.ERROR_TIMEOUT) {
+                    showConnectionError("TIMEOUT", offlineText("timeout_title"), offlineText("timeout_desc"), true);
+                } else if (code == WebViewClient.ERROR_CONNECT || code == WebViewClient.ERROR_IO || code == WebViewClient.ERROR_UNKNOWN) {
+                    showConnectionError("OFFLINE", offlineText("offline_title"), offlineText("offline_desc"), true);
+                } else {
+                    showConnectionError("ERROR " + code, offlineText("offline_title"), offlineText("offline_desc"), true);
+                }
             }
             @Override public void onReceivedHttpError(WebView source, WebResourceRequest request, WebResourceResponse error) {
-                if (request.isForMainFrame() && error.getStatusCode() >= 500 && !isPopup) showConnectionError("Your server returned HTTP " + error.getStatusCode() + ".");
+                if (request.isForMainFrame() && error.getStatusCode() >= 500 && !isPopup) {
+                    int status = error.getStatusCode();
+                    showConnectionError("HTTP " + status, offlineText("server_title"), offlineText("server_desc"), false);
+                }
             }
         });
         view.setWebChromeClient(new WebChromeClient() {
@@ -262,14 +324,173 @@ public final class MainActivity extends Activity {
         return view;
     }
 
-    private void showConnectionError(String message) {
+    private String offlineText(String key) {
+        String lang = Locale.getDefault().getLanguage();
+        if ("es".equals(lang)) {
+            switch (key) {
+                case "offline_title": return "Sin conexión con Dango";
+                case "offline_desc": return "Comprueba tu internet o asegúrate de que tu servidor Dango esté encendido y accesible.";
+                case "dns_title": return "No se encontró el servidor";
+                case "dns_desc": return "No se pudo resolver la dirección del servidor. Revisa el DNS o tu conexión.";
+                case "timeout_title": return "El servidor tardó demasiado";
+                case "timeout_desc": return "La conexión agotó el tiempo de espera. Comprueba que el servidor esté activo.";
+                case "tls_title": return "Certificado TLS no válido";
+                case "tls_desc": return "No se pudo verificar el certificado HTTPS del servidor.";
+                case "server_title": return "El servidor no está disponible";
+                case "server_desc": return "Dango devolvió un error temporal. Inténtalo de nuevo en unos segundos.";
+                case "retry": return "Reintentar";
+                case "change_server": return "Cambiar servidor";
+                default: break;
+            }
+        } else if ("ca".equals(lang)) {
+            switch (key) {
+                case "offline_title": return "Sense connexió amb Dango";
+                case "offline_desc": return "Comprova la connexió a internet o assegura’t que el servidor Dango estigui engegat i accessible.";
+                case "dns_title": return "No s’ha trobat el servidor";
+                case "dns_desc": return "No s’ha pogut resoldre l’adreça del servidor. Revisa el DNS o la connexió.";
+                case "timeout_title": return "El servidor ha trigat massa";
+                case "timeout_desc": return "La connexió ha superat el temps d’espera. Comprova que el servidor estigui actiu.";
+                case "tls_title": return "Certificat TLS no vàlid";
+                case "tls_desc": return "No s’ha pogut verificar el certificat HTTPS del servidor.";
+                case "server_title": return "El servidor no està disponible";
+                case "server_desc": return "Dango ha retornat un error temporal. Torna-ho a provar en uns segons.";
+                case "retry": return "Torna-ho a provar";
+                case "change_server": return "Canviar servidor";
+                default: break;
+            }
+        }
+        switch (key) {
+            case "offline_title": return "No connection to Dango";
+            case "offline_desc": return "Check your internet connection or make sure your Dango server is running and reachable.";
+            case "dns_title": return "Server not found";
+            case "dns_desc": return "Could not resolve the server address. Check DNS or your connection.";
+            case "timeout_title": return "Connection timed out";
+            case "timeout_desc": return "The server took too long to respond. Make sure it is running.";
+            case "tls_title": return "TLS certificate error";
+            case "tls_desc": return "The server's HTTPS certificate could not be verified.";
+            case "server_title": return "Server unavailable";
+            case "server_desc": return "Dango returned a temporary error. Please try again shortly.";
+            case "retry": return "Retry";
+            case "change_server": return "Change server";
+            default: return "";
+        }
+    }
+
+    private GradientDrawable roundedBox(int fill, int stroke, int radiusDp) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(fill);
+        drawable.setCornerRadius(dp(radiusDp));
+        if (stroke != Color.TRANSPARENT) drawable.setStroke(dp(1), stroke);
+        return drawable;
+    }
+
+    private void retryFromError() {
+        clearErrorOverlay();
+        showLoading();
+        if (web != null) web.loadUrl(server);
+    }
+
+    private void showConnectionError(String badge, String title, String message, boolean autoRetry) {
         if (content == null || isDestroyed()) return;
-        for (int i = content.getChildCount() - 1; i >= 0; i--) if (content.getChildAt(i) != web && content.getChildAt(i) != loading) content.removeViewAt(i);
-        LinearLayout panel = column(); panel.setGravity(Gravity.CENTER); panel.setPadding(dp(28), dp(28), dp(28), dp(28)); panel.setBackgroundColor(BACKGROUND);
-        panel.addView(text(message, 20));
-        panel.addView(button("Retry", view -> { content.removeView(panel); web.loadUrl(server); }));
-        panel.addView(button("Change server", view -> showServerForm()));
-        content.addView(panel, new FrameLayout.LayoutParams(-1, -1)); hideLoading();
+        clearErrorOverlay();
+        showingError = true;
+        if (web != null) web.setVisibility(View.INVISIBLE);
+
+        ScrollView scroller = new ScrollView(this);
+        scroller.setFillViewport(true);
+        scroller.setBackgroundColor(BACKGROUND);
+
+        LinearLayout wrapper = column();
+        wrapper.setGravity(Gravity.CENTER);
+        wrapper.setPadding(dp(20), dp(24), dp(20), dp(24));
+
+        LinearLayout card = column();
+        card.setGravity(Gravity.CENTER_HORIZONTAL);
+        card.setPadding(dp(24), dp(28), dp(24), dp(24));
+        card.setBackground(roundedBox(CARD, BORDER, 20));
+
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.dango_logo);
+        logo.setContentDescription("Dango");
+        LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(dp(68), dp(68));
+        logoParams.bottomMargin = dp(16);
+        card.addView(logo, logoParams);
+
+        TextView pill = text(badge, 11);
+        pill.setTextColor(BADGE_TEXT);
+        pill.setTypeface(Typeface.DEFAULT_BOLD);
+        pill.setAllCaps(true);
+        pill.setLetterSpacing(0.06f);
+        pill.setPadding(dp(10), dp(4), dp(10), dp(4));
+        pill.setBackground(roundedBox(BADGE_BG, BADGE_BORDER, 999));
+        LinearLayout.LayoutParams pillParams = new LinearLayout.LayoutParams(-2, -2);
+        pillParams.bottomMargin = dp(14);
+        card.addView(pill, pillParams);
+
+        TextView heading = text(title, 21);
+        heading.setTypeface(Typeface.DEFAULT_BOLD);
+        heading.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams headingParams = new LinearLayout.LayoutParams(-1, -2);
+        headingParams.bottomMargin = dp(10);
+        card.addView(heading, headingParams);
+
+        TextView body = text(message, 15);
+        body.setTextColor(TEXT_SECONDARY);
+        body.setGravity(Gravity.CENTER);
+        body.setLineSpacing(dp(3), 1.0f);
+        LinearLayout.LayoutParams bodyParams = new LinearLayout.LayoutParams(-1, -2);
+        bodyParams.bottomMargin = dp(22);
+        card.addView(body, bodyParams);
+
+        Button retry = button(offlineText("retry"), view -> retryFromError());
+        retry.setBackground(roundedBox(ACCENT, Color.TRANSPARENT, 12));
+        retry.setTextColor(ACCENT_TEXT);
+        retry.setTypeface(Typeface.DEFAULT_BOLD);
+        LinearLayout.LayoutParams retryParams = new LinearLayout.LayoutParams(-1, dp(48));
+        retryParams.bottomMargin = dp(10);
+        card.addView(retry, retryParams);
+
+        Button change = button(offlineText("change_server"), view -> showServerForm());
+        change.setBackground(roundedBox(SUBTLE, BORDER, 12));
+        change.setTextColor(TEXT);
+        LinearLayout.LayoutParams changeParams = new LinearLayout.LayoutParams(-1, dp(48));
+        card.addView(change, changeParams);
+
+        if (server != null && !server.isEmpty()) {
+            View divider = new View(this);
+            divider.setBackgroundColor(BORDER);
+            LinearLayout.LayoutParams divParams = new LinearLayout.LayoutParams(-1, dp(1));
+            divParams.topMargin = dp(18);
+            divParams.bottomMargin = dp(12);
+            card.addView(divider, divParams);
+
+            TextView urlLabel = text(server, 12);
+            urlLabel.setTextColor(TEXT_MUTED);
+            urlLabel.setTypeface(Typeface.MONOSPACE);
+            urlLabel.setGravity(Gravity.CENTER);
+            card.addView(urlLabel, new LinearLayout.LayoutParams(-1, -2));
+        }
+
+        wrapper.addView(card, new LinearLayout.LayoutParams(-1, -2));
+        scroller.addView(wrapper, new ScrollView.LayoutParams(-1, -1));
+        errorPanel = scroller;
+        content.addView(errorPanel, new FrameLayout.LayoutParams(-1, -1));
+        hideLoading();
+
+        if (autoRetry) {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            if (cm != null) {
+                final Network initial = cm.getActiveNetwork();
+                reconnectCallback = new ConnectivityManager.NetworkCallback() {
+                    @Override public void onAvailable(Network net) {
+                        if (initial != null && initial.equals(net)) return;
+                        runOnUiThread(() -> { if (showingError && !isDestroyed()) retryFromError(); });
+                    }
+                };
+                try { cm.registerDefaultNetworkCallback(reconnectCallback); }
+                catch (RuntimeException ignored) { reconnectCallback = null; }
+            }
+        }
     }
 
     private void goBack() {
