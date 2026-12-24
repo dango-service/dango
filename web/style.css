@@ -4265,7 +4265,7 @@ body.sidebar-open .sidebar-backdrop {
     min-height: 44px !important;
   }
   .modal-backdrop {
-    padding: 0.5rem !important;
+    padding: 0.85rem !important;
   }
   .modal-dialog, .modal-card {
     max-height: min(94dvh, calc(100vh - 1rem)) !important;
@@ -5180,8 +5180,11 @@ body.sidebar-open .sidebar-backdrop {
 }
 
 @container routing (max-width: 30rem) {
-  .sync-routing-row { flex-direction: column; align-items: stretch; gap: .5rem; padding: .65rem .75rem; }
-  .sync-routing-row .sync-routing-trackers { width: 100%; }
+  .sync-routing-row { flex-direction: column; align-items: stretch; gap: .65rem; padding: .8rem .9rem; }
+  .sync-routing-row .sync-routing-trackers { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .sync-routing-row .tracker-pill-chip { width: 100%; flex: none; justify-content: flex-start; padding: 0 .65rem; }
+  .sync-routing-row .routing-tracker-label { display: inline; }
+  .sync-routing-row .routing-empty-slot { display: none; }
 }
 
 .modal-dialog.override-editor { max-width: 680px; padding: 0; max-height: min(90vh, 850px); }
@@ -5227,6 +5230,9 @@ body.sidebar-open .sidebar-backdrop {
 @media (max-width: 680px) {
   .ov-block-row { grid-template-columns: 1fr 1fr; }
   .ov-tracker-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) {
+  .ov-block-row, .override-range-grid { grid-template-columns: 1fr !important; }
 }
 .override-editor-footer { display: flex; justify-content: flex-end; gap: 0.65rem; flex-shrink: 0; padding: 1rem 1.5rem; background: var(--bg-subtle); border-top: 1px solid var(--border-default); }
 .override-form-error { padding: 0.8rem 0.9rem; margin-bottom: 1rem; border: 1px solid var(--badge-red-border); border-radius: var(--radius-md); background: var(--badge-red-bg); color: var(--badge-red-text); font-size: 0.78rem; line-height: 1.5; }

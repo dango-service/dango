@@ -123,8 +123,9 @@
     const anchor=document.createComment('mobile review editor'); row.replaceWith(anchor);
     const layer=document.createElement('div'); layer.className='mobile-sheet-layer';
     const dialog=document.createElement('section');dialog.className='mobile-sheet';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label',l(7));
+    const grab=document.createElement('div');grab.className='mobile-sheet-grab';grab.setAttribute('aria-hidden','true');
     const head=document.createElement('header');const title=document.createElement('h2');title.textContent=l(7);head.append(title,button('×',closeEditor,'mobile-sheet-close'));head.lastChild.setAttribute('aria-label',l(23));
-    const table=document.createElement('table');table.className='review-table';const body=document.createElement('tbody');body.append(row);table.append(body);dialog.append(head,table);layer.append(dialog);
+    const table=document.createElement('table');table.className='review-table';const body=document.createElement('tbody');body.append(row);table.append(body);dialog.append(grab,head,table);layer.append(dialog);
     activeEditor={row,anchor,layer,overflow:document.body.style.overflow};document.body.style.overflow='hidden';document.body.append(layer);
     layer.addEventListener('click',e=>{if(e.target===layer)closeEditor();});
     head.lastChild.focus();

@@ -2463,7 +2463,7 @@ async function loadReviewQueue() {
       ` : "";
 
       const userCol = isAdmin ? `
-        <td>
+        <td class="review-col-user">
           <span style="display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.5rem; background: var(--bg-hover); border: 1px solid var(--border-default); border-radius: 4px; color: var(--accent-cyan);">@${escapeHtml(item.username || item.user_id || "admin")}</span>
         </td>
       ` : "";
@@ -2603,6 +2603,15 @@ async function loadReviewQueue() {
         return;
       }
 
+      const targetProviderLabel = (typeof getProviderDisplayName === "function" ? getProviderDisplayName(item.target_provider) : "") || ({ mal: "MyAnimeList", myanimelist: "MyAnimeList", anilist: "AniList", trakt: "Trakt", simkl: "Simkl" })[String(item.target_provider || "").toLowerCase()] || String(item.target_provider || "Tracker").toUpperCase();
+      const sourceRangeLabel = isReadingReview
+        ? translateText("review_source_chapters", "Source chapters")
+        : translateText("review_source_range", "Source episodes");
+      const targetRangeLabel = isReadingReview
+        ? translateText("review_target_chapters", "{tracker} chapters", { tracker: targetProviderLabel })
+        : translateText("review_target_episodes", "{tracker} episodes", { tracker: targetProviderLabel });
+      const targetSeasonLabel = translateText("review_target_season_tracker", "{tracker} season", { tracker: targetProviderLabel });
+
       tr.className = "review-candidate-row";
       tr.innerHTML = `
         ${userCol}
@@ -2612,21 +2621,21 @@ async function loadReviewQueue() {
         </td>
         <td class="review-col-candidate">
           <div style="font-weight: 600; color: var(--accent-cyan);">${escapeHtml(unavailableSuppliedID ? translateText("review_supplied_id_unverified", "Supplied ID could not be verified") : hasCandidateID ? (item.candidate_title || item.series_title) : (item.candidate_title && rawCandidateID !== "0" && rawCandidateID !== "-1" ? `${item.candidate_title} (ID pendiente)` : translateText("review_no_candidate_found", "No valid catalog candidate; enter tracker ID")))}${item.candidate_year && hasCandidateID ? ` (${item.candidate_year})` : ""}</div>
-          <input type="text" class="form-control form-control-sm target-id-input" value="${escapeHtml(displayCandidateID)}" placeholder="${escapeHtml(item.target_provider)} ID" data-id="${item.id}" style="width: 150px;">
+          <input type="text" class="form-control form-control-sm target-id-input" value="${escapeHtml(displayCandidateID)}" placeholder="${escapeHtml(targetProviderLabel)} ID" data-id="${item.id}" style="width: 150px;">
           ${item.target_provider === "trakt" && reviewScope.media_type === "anime" && !reviewScope.video_format && reviewScope.idempotency_key ? `<label class="review-cell-label">Video format<select class="form-control form-control-sm review-video-format" data-id="${escapeHtml(item.id)}"><option value="">Choose format</option><option value="movie">Movie</option><option value="series">Series</option></select></label>` : ""}
           ${canAnalyzeEpisodes ? `<button class="btn btn-sm btn-outline-info btn-suggest-episodes" data-id="${escapeHtml(item.id)}" style="margin-top: 0.35rem;">${escapeHtml(translateText("review_analyze_suggestion", "Analyze episode correspondence"))}</button>` : ""}
           ${(["mal", "myanimelist", "anilist"].includes(String(item.target_provider).toLowerCase()) || (typeof providerSupportsCapability === "function" && providerSupportsCapability(item.target_provider, "supports_metadata_lookup"))) && reviewScope.manual_episode_mapping ? `<button class="btn btn-sm btn-outline-info btn-check-episodes" data-id="${item.id}" style="margin-top: 0.35rem;">Check catalog episodes</button>` : ""}
           ${item.catalog_episodes !== undefined ? `<div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">Catalog: ${item.catalog_episodes || "unknown"} episodes${item.catalog_status ? ` · ${escapeHtml(item.catalog_status)}` : ""}</div>` : ""}
-          <div style="font-size: 0.75rem; color: var(--text-muted);"><span class="badge-tag-tracker">${escapeHtml(typeof getProviderDisplayName === "function" ? getProviderDisplayName(item.target_provider).toUpperCase() : item.target_provider.toUpperCase())}</span>${hasCandidateID ? ` ID: ${escapeHtml(displayCandidateID)} · ` : " "}${escapeHtml(matchDescription)}</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.35rem;"><span class="badge-tag-tracker">${escapeHtml(targetProviderLabel.toUpperCase())}</span>${hasCandidateID ? ` ID: ${escapeHtml(displayCandidateID)} · ` : " "}${escapeHtml(matchDescription)}</div>
         </td>
         <td class="review-col-source-range">
-          <label class="review-cell-label"><span class="review-label-text">${escapeHtml(translateText("review_source_range", "Source episodes"))}</span><input type="text" class="form-control form-control-sm source-range-input" value="${escapeHtml(item.proposed_src_range || String(item.episode))}" data-id="${item.id}" style="width: 85px;"></label>
+          <label class="review-cell-label"><span class="review-label-text">${escapeHtml(sourceRangeLabel)}</span><input type="text" class="form-control form-control-sm source-range-input" value="${escapeHtml(item.proposed_src_range || String(item.episode))}" data-id="${item.id}" style="width: 85px;"></label>
         </td>
         <td class="review-col-target-range">
-          <label class="review-cell-label"><span class="review-label-text">${escapeHtml(translateText("review_target_range", "Trakt episodes"))}</span><input type="text" class="form-control form-control-sm target-range-input" value="${escapeHtml(item.proposed_target_range || item.target_range || (isReadingReview ? "1-" : ""))}" placeholder="${isReadingReview ? "chapter range" : "episode, e.g. 6"}" data-id="${item.id}" style="width: 95px;"></label>
+          <label class="review-cell-label"><span class="review-label-text">${escapeHtml(targetRangeLabel)}</span><input type="text" class="form-control form-control-sm target-range-input" value="${escapeHtml(item.proposed_target_range || item.target_range || (isReadingReview ? "1-" : ""))}" placeholder="${isReadingReview ? "chapter range" : "episode, e.g. 6"}" data-id="${item.id}" style="width: 95px;"></label>
         </td>
-        <td class="review-col-target-season">
-          <label class="review-cell-label"><span class="review-label-text">${escapeHtml(translateText("review_target_season", "Trakt season"))}</span>${isReadingReview ? "—" : `<input type="number" min="0" class="form-control form-control-sm target-season-input" value="${escapeHtml(reviewScope.target_season ?? "")}" placeholder="${escapeHtml(String(item.season))}" data-id="${item.id}" style="width: 75px;">`}</label>
+        <td class="review-col-target-season${isReadingReview ? " review-col-hidden-reading" : ""}">
+          <label class="review-cell-label"><span class="review-label-text">${escapeHtml(targetSeasonLabel)}</span>${isReadingReview ? "—" : `<input type="number" min="0" class="form-control form-control-sm target-season-input" value="${escapeHtml(reviewScope.target_season ?? "")}" placeholder="${escapeHtml(String(item.season))}" data-id="${item.id}" style="width: 75px;">`}</label>
         </td>
         <td class="review-col-status"><span class="badge-tag-scrobble">${escapeHtml(item.status)}</span></td>
         <td class="review-col-actions">
@@ -4462,12 +4471,12 @@ async function loadAdminUsers() {
       const sources = [...new Set(u.sources || [])].map(providerLabel).join(", ");
       const trackers = Object.entries(u.trackers || {}).filter(([,active]) => active).map(([id]) => providerLabel(id === "mal" ? "myanimelist" : id)).join(", ");
       tr.innerHTML = `
-        <td style="font-weight: 600; color: #fff;">@${escapeHtml(u.username)}</td>
-        <td><span class="${u.role === 'admin' ? 'badge-tag-scrobble' : 'badge-neutral'}">${escapeHtml(u.role.toUpperCase())}</span></td>
-        <td data-label="${escapeHtml(t("nav_connections","Connections"))}">${sources || "—"}</td>
-        <td>${statusBadge}</td>
-        <td data-label="${escapeHtml(t("nav_trackers","Trackers"))}">${trackers || "—"}</td>
-        <td style="text-align: right;">${actionHtml}</td>
+        <td class="profile-user-cell" style="font-weight: 600; color: #fff;">@${escapeHtml(u.username)}</td>
+        <td class="profile-role-cell"><span class="${u.role === 'admin' ? 'badge-tag-scrobble' : 'badge-neutral'}">${escapeHtml(u.role.toUpperCase())}</span></td>
+        <td class="profile-kv-cell" data-label="${escapeHtml(t("nav_connections","Connections"))}">${sources || "—"}</td>
+        <td class="profile-status-cell">${statusBadge}</td>
+        <td class="profile-kv-cell" data-label="${escapeHtml(t("nav_trackers","Trackers"))}">${trackers || "—"}</td>
+        <td class="profile-actions-cell" style="text-align: right;">${actionHtml}</td>
       `;
       tbody.appendChild(tr);
     });
@@ -7995,15 +8004,17 @@ async function loadDatabaseBackups() {
       const safeName = escapeHtml(b.name);
       const urlName = encodeURIComponent(b.name);
       return `
-        <tr style="border-top: 1px solid var(--border-subtle);">
-          <td style="padding: 0.65rem 0.75rem; font-family: var(--font-mono); color: var(--text-main);">${safeName}</td>
-          <td style="padding: 0.65rem 0.75rem; color: var(--text-secondary);">${escapeHtml(created)}</td>
-          <td style="padding: 0.65rem 0.75rem; color: var(--text-secondary);">${escapeHtml(contentLabel)}</td>
-          <td style="padding: 0.65rem 0.75rem; font-family: var(--font-mono); color: var(--text-secondary);">${escapeHtml(formatBackupBytes(b.size_bytes))}</td>
-          <td style="padding: 0.65rem 0.75rem; text-align: right; white-space: nowrap;">
-            <a class="btn btn-sm btn-secondary" href="/api/v1/system/backups/${urlName}/download">${escapeHtml(t("settings_backups_download", "Download"))}</a>
-            <button type="button" class="btn btn-sm btn-secondary" onclick="restoreDatabaseBackup('${safeName}')">${escapeHtml(t("settings_backups_restore", "Restore"))}</button>
-            <button type="button" class="btn btn-sm btn-danger" onclick="deleteDatabaseBackup('${safeName}')">${escapeHtml(t("settings_backups_delete", "Delete"))}</button>
+        <tr class="backup-row" style="border-top: 1px solid var(--border-subtle);">
+          <td class="backup-col-archive" style="padding: 0.65rem 0.75rem; font-family: var(--font-mono); color: var(--text-main);">${safeName}</td>
+          <td class="backup-col-meta" data-label="${escapeHtml(t("settings_backups_col_created", "Created"))}" style="padding: 0.65rem 0.75rem; color: var(--text-secondary);">${escapeHtml(created)}</td>
+          <td class="backup-col-meta" data-label="${escapeHtml(t("settings_backups_col_content", "Content"))}" style="padding: 0.65rem 0.75rem; color: var(--text-secondary);">${escapeHtml(contentLabel)}</td>
+          <td class="backup-col-meta" data-label="${escapeHtml(t("settings_backups_col_size", "Size"))}" style="padding: 0.65rem 0.75rem; font-family: var(--font-mono); color: var(--text-secondary);">${escapeHtml(formatBackupBytes(b.size_bytes))}</td>
+          <td class="backup-col-actions" style="padding: 0.65rem 0.75rem; text-align: right; white-space: nowrap;">
+            <div class="backup-actions-group">
+              <a class="btn btn-sm btn-secondary" href="/api/v1/system/backups/${urlName}/download">${escapeHtml(t("settings_backups_download", "Download"))}</a>
+              <button type="button" class="btn btn-sm btn-secondary" onclick="restoreDatabaseBackup('${safeName}')">${escapeHtml(t("settings_backups_restore", "Restore"))}</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="deleteDatabaseBackup('${safeName}')">${escapeHtml(t("settings_backups_delete", "Delete"))}</button>
+            </div>
           </td>
         </tr>`;
     }).join("");
