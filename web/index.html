@@ -16,9 +16,9 @@
     @media(prefers-reduced-motion:reduce) { #dango-startup .dango-logo-svg { animation:none; } }
   </style>
   <link rel="icon" type="image/svg+xml" href="dango.svg">
-  <link rel="stylesheet" href="style.css?v=2.3.1">
+  <link rel="stylesheet" href="style.css?v=2.3.2">
   <link rel="stylesheet" href="i18n.css">
-  <link rel="stylesheet" href="mobile.css?v=8">
+  <link rel="stylesheet" href="mobile.css?v=9">
   <meta name="dango-default-theme" content="dango-sakura">
   <script>
     // Immediate theme bootstrap to eliminate Flash of Unstyled Content (FOUC)
@@ -2065,8 +2065,8 @@
 
                 <div id="backup-restart-banner" style="display: none; margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 6px; background: var(--badge-amber-bg); border: 1px solid var(--badge-amber-border); color: var(--badge-amber-text); font-size: 0.825rem;"></div>
 
-                <div style="overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: 6px;">
-                  <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem;">
+                <div class="backups-table-wrap" style="overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: 6px;">
+                  <table class="backups-table" style="width: 100%; border-collapse: collapse; font-size: 0.82rem;">
                     <thead>
                       <tr style="background: var(--table-th-bg); color: var(--text-muted); text-align: left;">
                         <th style="padding: 0.6rem 0.75rem;" data-i18n="settings_backups_col_archive">Archive</th>
@@ -2563,25 +2563,27 @@
 
   <!-- Modal: Mandatory Temporary Password Change -->
   <div id="modal-force-change-password" class="modal-backdrop" style="display: none; z-index: 9999;">
-    <div class="modal-dialog" style="max-width: 440px;">
-      <div style="margin-bottom: 1.25rem;">
-        <h2 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 0.35rem;">Action Required: Set New Password</h2>
-        <p style="font-size: 0.825rem; color: var(--text-secondary); line-height: 1.45;">
-          Choose a personal password for this account to continue.
-        </p>
+    <div class="modal-dialog modal-padded" style="max-width: 440px;">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Action Required: Set New Password</h2>
+          <p class="modal-subtitle">Choose a personal password for this account to continue.</p>
+        </div>
       </div>
-      <div id="force-pwd-alert" class="alert alert-danger" style="display: none; font-size: 0.8rem; padding: 0.6rem 0.85rem; margin-bottom: 1rem; border-radius: var(--radius-sm); background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #f87171;"></div>
-      <form id="form-force-change-password" onsubmit="submitForcePasswordChange(event)">
-        <div class="form-group" style="margin-bottom: 1rem;">
-          <label class="form-label" for="force-new-pass" data-i18n="settings_new_password">New Password</label>
-          <input type="password" id="force-new-pass" class="form-control" placeholder="Minimum 8 characters" required minlength="8" autocomplete="new-password">
+      <form id="form-force-change-password" onsubmit="submitForcePasswordChange(event)" style="display: flex; flex-direction: column; min-height: 0;">
+        <div class="modal-body" style="padding: 1.25rem;">
+          <div id="force-pwd-alert" class="alert alert-danger" style="display: none; font-size: 0.8rem; padding: 0.6rem 0.85rem; margin-bottom: 1rem; border-radius: var(--radius-sm); background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #f87171;"></div>
+          <div class="form-group" style="margin-bottom: 1rem;">
+            <label class="form-label" for="force-new-pass" data-i18n="settings_new_password">New Password</label>
+            <input type="password" id="force-new-pass" class="form-control" placeholder="Minimum 8 characters" required minlength="8" autocomplete="new-password">
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="force-confirm-pass">Confirm New Password</label>
+            <input type="password" id="force-confirm-pass" class="form-control" placeholder="Repeat new password" required minlength="8" autocomplete="new-password">
+          </div>
         </div>
-        <div class="form-group" style="margin-bottom: 1.25rem;">
-          <label class="form-label" for="force-confirm-pass">Confirm New Password</label>
-          <input type="password" id="force-confirm-pass" class="form-control" placeholder="Repeat new password" required minlength="8" autocomplete="new-password">
-        </div>
-        <div style="display: flex; justify-content: flex-end;">
-          <button type="submit" id="btn-force-pwd-submit" class="btn btn-primary" style="width: 100%; padding: 0.65rem;">Save Password & Continue</button>
+        <div class="modal-footer" style="display: flex; justify-content: flex-end; padding: 1rem 1.25rem; border-top: 1px solid var(--border-default);">
+          <button type="submit" id="btn-force-pwd-submit" class="btn btn-primary" style="width: 100%; padding: 0.65rem;">Save Password &amp; Continue</button>
         </div>
       </form>
     </div>
@@ -2589,14 +2591,15 @@
 
   <!-- Modal: Edit Profile -->
   <div id="modal-edit-profile" class="modal-backdrop" style="display: none; z-index: 9998;" onclick="if(event.target===this) closeEditProfileModal()">
-    <div class="modal-dialog" style="max-width: 500px;">
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem;">
+    <div class="modal-dialog modal-padded" style="max-width: 500px;">
+      <div class="modal-header" style="align-items: flex-start; gap: 1rem;">
         <div>
-          <h2 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 0.25rem;">Edit Account Profile</h2>
-          <div style="font-size: 0.8rem; color: var(--text-secondary);">Update your Dango account details</div>
+          <h2 class="modal-title">Edit Account Profile</h2>
+          <div class="modal-subtitle">Update your Dango account details</div>
         </div>
-        <button class="btn btn-sm btn-secondary" onclick="closeEditProfileModal()" title="Close">&times;</button>
+        <button type="button" class="modal-close-btn" onclick="closeEditProfileModal()" title="Close" aria-label="Close">&times;</button>
       </div>
+      <div class="modal-body" style="padding: 1.25rem;">
       <div id="edit-profile-alert" class="alert alert-danger" style="display: none; font-size: 0.8rem; padding: 0.6rem 0.85rem; margin-bottom: 1rem; border-radius: var(--radius-sm); background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #f87171;"></div>
       <form id="form-edit-profile" onsubmit="submitEditProfile(event)">
         <input type="hidden" id="edit-profile-original-id" value="">
@@ -2605,7 +2608,7 @@
           <input type="text" id="edit-profile-username" class="form-control" placeholder="e.g. alex" required minlength="2">
           <div style="font-size: 0.725rem; color: var(--text-muted); margin-top: 0.35rem;">Used for login and timeline badges.</div>
         </div>
-        <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-bottom: 1.25rem;">
+        <div class="profile-form-actions" style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-bottom: 1.25rem;">
           <button type="button" class="btn btn-secondary" onclick="closeEditProfileModal()" data-i18n="btn_cancel">Cancel</button>
           <button type="submit" id="btn-edit-profile-submit" class="btn btn-primary" data-i18n="btn_save">Save Changes</button>
         </div>
@@ -2660,6 +2663,7 @@
         <div id="user-tokens-list" style="display: flex; flex-direction: column; gap: 0.4rem; max-height: 180px; overflow-y: auto;">
           <!-- Populated dynamically -->
         </div>
+      </div>
       </div>
     </div>
   </div>
@@ -2810,7 +2814,7 @@
     <div class="modal-card" style="max-width: 500px; border: 1px solid var(--border-default);">
       <div class="modal-header">
         <h3 class="modal-title">One-Time Temporary Password</h3>
-        <button type="button" class="modal-close" onclick="closeTemporaryPasswordModal()">&times;</button>
+        <button type="button" class="modal-close-btn" onclick="closeTemporaryPasswordModal()" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body" style="padding: 1.25rem;">
         <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5; margin: 0 0 0.75rem;">
@@ -2845,9 +2849,9 @@
   <!-- Modal: Quick Edit Library Item -->
   <div id="modal-library-edit" class="modal-backdrop" style="display: none; z-index: 99998;" onclick="if(event.target===this) closeLibraryEditModal()">
     <div class="modal-card" style="max-width: 440px; border: 1px solid var(--border-default);">
-      <div class="modal-header" style="display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.15rem 1.25rem;">
+      <div class="modal-header" style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.05rem 1.25rem;">
         <h3 class="modal-title" id="library-edit-modal-title" style="margin: 0; font-size: 1.05rem; line-height: 1.4; word-break: break-word; flex: 1;" data-i18n="library_edit_title">Edit Library Item</h3>
-        <button type="button" class="modal-close-btn" onclick="closeLibraryEditModal()" aria-label="Close" style="background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.25rem; padding: 0.15rem 0.35rem; line-height: 1; flex-shrink: 0;">✕</button>
+        <button type="button" class="modal-close-btn" onclick="closeLibraryEditModal()" aria-label="Close" style="background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.25rem; min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; line-height: 1; flex-shrink: 0;">✕</button>
       </div>
       <div class="modal-body" style="padding: 1.25rem;">
         <input type="hidden" id="edit-lib-item-id">
@@ -2873,9 +2877,9 @@
           <div id="library-rating-scope" class="setting-desc" hidden></div>
         </div>
       </div>
-      <div class="modal-footer" style="display: flex; justify-content: space-between; gap: 0.75rem; padding: 1rem 1.25rem; border-top: 1px solid var(--border-default);">
+      <div class="modal-footer library-edit-footer" style="display: flex; justify-content: space-between; gap: 0.75rem; padding: 1rem 1.25rem; border-top: 1px solid var(--border-default);">
         <button type="button" class="btn btn-sm btn-danger" onclick="deleteCurrentLibraryItem()" data-i18n="btn_delete">Delete</button>
-        <div style="display: flex; gap: 0.5rem;">
+        <div class="library-edit-footer-primary" style="display: flex; gap: 0.5rem;">
           <button type="button" class="btn btn-sm btn-secondary" onclick="closeLibraryEditModal()" data-i18n="btn_cancel">Cancel</button>
           <button type="button" class="btn btn-sm btn-primary" onclick="submitLibraryEdit()" data-i18n="btn_save">Save Changes</button>
         </div>
@@ -2888,8 +2892,8 @@
     <div class="rp-dialog-header"><h2 id="rating-choice-title" data-i18n="rp_title">Rating choices</h2><button class="btn btn-secondary" type="button" data-rp-action="close" data-i18n="rp_close">Close</button></div>
     <div id="rating-choice-body"></div>
   </dialog>
-  <script src="app.js?v=2.5.12"></script>
+  <script src="app.js?v=2.5.13"></script>
   <script src="rating_policies.js"></script>
-  <script src="mobile.js?v=7"></script>
+  <script src="mobile.js?v=8"></script>
 </body>
 </html>
