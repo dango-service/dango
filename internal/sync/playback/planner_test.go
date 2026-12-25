@@ -382,3 +382,82 @@ func TestDistinctBulkEpisodesAtSameTimestampCanAdvance(t *testing.T) {
 		}
 	}
 }
+
+func TestLiveFirstStartAtChapterOrEpisode2PlusPopulatesStartedAt(t *testing.T) {
+	when := time.Date(2026, 12, 24, 23, 50, 0, 0, time.UTC)
+	rules := model.SyncRules{StartedAt: true}
+
+	// 1. Live reading starting at chapter 2 (e.g. chapter 1 superseded) with fresh observation.
+	plan1, err := playback.BuildPlan(playback.Input{
+		Reading:     true,
+		Progress:    2,
+		Rules:       rules,
+		Observation: &model.PlaybackObservation{SourceKey: "read-ch2", WatchedAt: &when},
+	})
+	if err != nil || plan1.Skip || plan1.StartedAt == nil || *plan1.StartedAt != "2026-12-24" {
+		t.Fatalf("expected live reading start at ch2 to set StartedAt=2026-12-24, got %+v err=%v", plan1, err)
+	}
+
+	// 2. Live reading starting at chapter 2 from PLANNING (progress=0, no start date) using receipt timestamp.
+	plan2, err := playback.BuildPlan(playback.Input{
+		Reading:    true,
+		Progress:   2,
+		ReceivedAt: when,
+		Rules:      rules,
+		Before:     database.TrackerState{Exists: true, Status: "PLANNING", Progress: 0},
+	})
+	if err != nil || plan2.Skip || plan2.StartedAt == nil || *plan2.StartedAt != "2026-12-24" {
+		t.Fatalf("expected PLANNING->CURRENT at ch2 to set StartedAt=2026-12-24, got %+v err=%v", plan2, err)
+	}
+
+	// 3. DirectLive video starting at episode 2 populates StartedAt.
+	plan3, err := playback.BuildPlan(playback.Input{
+		DirectLive: true,
+		Progress:   2,
+		ReceivedAt: when,
+		Rules:      rules,
+	})
+	if err != nil || plan3.Skip || plan3.StartedAt == nil || *plan3.StartedAt != "2026-12-24" {
+		t.Fatalf("expected DirectLive ep2 to set StartedAt=2026-12-24, got %+v err=%v", plan3, err)
+	}
+
+	// 4. Historical mid-series discovery must NOT fabricate StartedAt for episode 5.
+	plan4, err := playback.BuildPlan(playback.Input{
+		Progress:    5,
+		Rules:       rules,
+		Observation: &model.PlaybackObservation{SourceKey: "hist-ep5", WatchedAt: &when, Historical: true},
+	})
+	if err != nil || plan4.Skip || plan4.StartedAt != nil {
+		t.Fatalf("expected historical ep5 NOT to fabricate StartedAt, got %+v err=%v", plan4, err)
+	}
+}
+
+func TestReadingUTCMidnightBoundaryDoesNotBlockLocalStartDate(t *testing.T) {
+	// 00:55 in UTC+1 (2026-12-25) arrives as 2026-12-24T23:55:00Z in UTC,
+	// while MAL has StartDate="2026-12-25". Advancing ch 4 -> 5 must NOT be blocked.
+	utcLateNight := time.Date(2026, 12, 24, 23, 55, 0, 0, time.UTC)
+	malStart := "2026-12-25"
+	plan, err := playback.BuildPlan(playback.Input{
+		Reading:     true,
+		Progress:    5,
+		Before:      database.TrackerState{Exists: true, Status: "reading", Progress: 4, StartedAt: &malStart},
+		Rules:       model.SyncRules{StartedAt: true},
+		Observation: &model.PlaybackObservation{SourceKey: "read-ch5", WatchedAt: &utcLateNight},
+	})
+	if err != nil || plan.Skip || plan.Progress != 5 {
+		t.Fatalf("expected UTC midnight boundary reading ch5 to apply cleanly, got %+v err=%v", plan, err)
+	}
+
+	// Genuine old reading event predating FinishedAt must still be skipped.
+	oldRead := time.Date(2026, 10, 3, 10, 0, 0, 0, time.UTC)
+	finish := "2026-10-25"
+	oldPlan, err := playback.BuildPlan(playback.Input{
+		Reading:     true,
+		Progress:    5,
+		Before:      database.TrackerState{Exists: true, Status: "reading", Progress: 4, FinishedAt: &finish},
+		Observation: &model.PlaybackObservation{SourceKey: "old-ch5", WatchedAt: &oldRead},
+	})
+	if err != nil || !oldPlan.Skip {
+		t.Fatalf("expected reading event weeks before FinishedAt to still skip, got %+v err=%v", oldPlan, err)
+	}
+}
