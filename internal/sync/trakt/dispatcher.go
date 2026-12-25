@@ -251,7 +251,7 @@ func (d *Dispatcher) Dispatch(ctx context.Context, item *model.OutboxItem) error
 	if item.Tracker != "trakt" {
 		return nil
 	}
-	if item.MediaType == "manga" || item.MediaType == "novel" || item.MediaType == "chapter" {
+	if model.IsReadingMediaType(item.MediaType) {
 		// Trakt does not track reading scrobbles; ignore gracefully
 		return nil
 	}

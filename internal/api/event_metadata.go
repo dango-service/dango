@@ -52,6 +52,8 @@ func eventSourceType(server string) string {
 		return "silo"
 	case "Reading Webhook", "Reader API":
 		return "reading_api"
+	case "Scrobble API", "Video API":
+		return "scrobble_api"
 	case "Dango Library":
 		return "dango_library"
 	case "Dango Watchlist":

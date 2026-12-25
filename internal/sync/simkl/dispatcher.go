@@ -136,6 +136,15 @@ func (d *Dispatcher) refreshAccessToken(ctx context.Context, binding contracts.A
 					rawRefresh = auth.RefreshToken
 				}
 			}
+			if rawClientSecret == "" && auth.ClientSecret != "" {
+				if len(d.encKey) > 0 {
+					if dec, err := crypto.Decrypt(auth.ClientSecret, d.encKey); err == nil && dec != "" {
+						rawClientSecret = dec
+					}
+				} else {
+					rawClientSecret = auth.ClientSecret
+				}
+			}
 		}
 	}
 
@@ -148,7 +157,11 @@ func (d *Dispatcher) refreshAccessToken(ctx context.Context, binding contracts.A
 		return "", errors.New("simkl dispatcher: token refresh returned an empty access token")
 	}
 	if auth != nil {
-		newExp := time.Now().Add(time.Duration(tokenResp.ExpiresIn) * time.Second)
+		expiresIn := tokenResp.ExpiresIn
+		if expiresIn <= 0 {
+			expiresIn = 86400
+		}
+		newExp := time.Now().Add(time.Duration(expiresIn) * time.Second)
 		nextRefresh := tokenResp.RefreshToken
 		if nextRefresh == "" {
 			nextRefresh = rawRefresh
@@ -169,6 +182,7 @@ func (d *Dispatcher) refreshAccessToken(ctx context.Context, binding contracts.A
 			auth.RefreshToken = nextRefresh
 		}
 		auth.ExpiresAt = &newExp
+		auth.AuthError = ""
 		if saveErr := d.db.UpsertTrackerAuth(ctx, auth); saveErr != nil {
 			return "", fmt.Errorf("simkl dispatcher: save refreshed token: %w", saveErr)
 		}
@@ -202,7 +216,7 @@ func (d *Dispatcher) Dispatch(ctx context.Context, item *model.OutboxItem) (err 
 	if item.Tracker != "simkl" {
 		return nil
 	}
-	if item.MediaType == "manga" || item.MediaType == "novel" || item.MediaType == "chapter" {
+	if model.IsReadingMediaType(item.MediaType) {
 		// Simkl does not support reading scrobbles; ignore gracefully
 		return nil
 	}
@@ -257,7 +271,7 @@ func (d *Dispatcher) Dispatch(ctx context.Context, item *model.OutboxItem) (err 
 }
 
 func (d *Dispatcher) dispatchWithClient(ctx context.Context, client *gosimkl.Client, item *model.OutboxItem, req *contracts.SyncRequest) error {
-	if item.MediaType == "manga" || item.MediaType == "novel" || item.MediaType == "chapter" {
+	if model.IsReadingMediaType(item.MediaType) {
 		return contracts.ErrNotSupported
 	}
 	if strings.HasPrefix(item.MediaType, "rate_") {

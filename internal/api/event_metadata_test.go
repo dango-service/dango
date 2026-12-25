@@ -75,14 +75,16 @@ func TestReadingEventTitleUsesCatalogIdentity(t *testing.T) {
 func TestEventSourceUsesRecordedOrigin(t *testing.T) {
 	s, db, _, _ := setupTestServer(t)
 	defer db.Close()
-	for _, tc := range []struct{ key, mediaType, source string }{
-		{"plex:connection:episode", "anime", "plex_webhook"},
-		{"jellyfin:connection:episode", "show", "jellyfin_webhook"},
-		{"silo:connection:episode", "show", "silo"},
-		{"", "novel", "reading_api"},
-		{"", "anime", "unknown"},
-		{"", "edit_manga", "dango_library"},
-		{"", "plan_manga", "dango_watchlist"},
+	for _, tc := range []struct{ key, idempotency, mediaType, source string }{
+		{"plex:connection:episode", "", "anime", "plex_webhook"},
+		{"jellyfin:connection:episode", "", "show", "jellyfin_webhook"},
+		{"silo:connection:episode", "", "show", "silo"},
+		{"", model.DirectVideoKeyPrefix + "k1", "anime", "scrobble_api"},
+		{model.DirectVideoOccurrencePrefix + "occ1", "", "show", "scrobble_api"},
+		{"", "", "novel", "reading_api"},
+		{"", "", "anime", "unknown"},
+		{"", "", "edit_manga", "dango_library"},
+		{"", "", "plan_manga", "dango_watchlist"},
 	} {
 		t.Run(tc.source, func(t *testing.T) {
 			id := uuid.NewString()
@@ -91,7 +93,7 @@ func TestEventSourceUsesRecordedOrigin(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			event := formatEventItem(model.OutboxItem{ID: id, MediaType: tc.mediaType})
+			event := formatEventItem(model.OutboxItem{ID: id, IdempotencyKey: tc.idempotency, MediaType: tc.mediaType})
 			s.attachPreviousProgress(context.Background(), id, event)
 			if event["source_type"] != tc.source {
 				t.Fatalf("source = %v, want %s", event["source_type"], tc.source)

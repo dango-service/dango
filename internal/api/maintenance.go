@@ -446,8 +446,9 @@ func (s *Server) launchScheduledScan(ctx context.Context, user *model.User, kind
 			}
 		}
 		for _, source := range sources {
+			scanCtx, cancel := context.WithTimeout(ctx, 10*time.Minute)
 			request := httptest.NewRequest(http.MethodPost, "http://dango.internal/scheduled-scan", nil)
-			request = request.WithContext(WithScanTrigger(withUser(ctx, &userCopy), TriggerScheduled))
+			request = request.WithContext(WithScanTrigger(withUser(scanCtx, &userCopy), TriggerScheduled))
 			query := request.URL.Query()
 			if source != "" {
 				query.Set("source", source)
@@ -463,6 +464,7 @@ func (s *Server) launchScheduledScan(ctx context.Context, user *model.User, kind
 			} else {
 				s.runSyncFullScan(response, request, true)
 			}
+			cancel()
 			if response.Code >= http.StatusBadRequest {
 				if response.Code == http.StatusTooManyRequests && source == "silo" {
 					var detail struct {

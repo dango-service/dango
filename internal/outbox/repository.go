@@ -274,20 +274,38 @@ func (r *Repository) EnqueueWithResult(ctx context.Context, item *model.OutboxIt
 					return false, err
 				}
 			}
+			if err := migratePlaybackObservationTx(ctx, tx, requestID, existingID); err != nil {
+				return false, err
+			}
 			if err := tx.Commit(); err != nil {
 				return false, err
 			}
+			item.ID = existingID
 			return true, nil
 		}
 		if existingStatus == "pending" && item.EpisodeNumber > existingEp {
 			// Coalesce: advance progress in-place without adding duplicate tasks
+			tx, err := r.db.BeginTx(ctx, nil)
+			if err != nil {
+				return false, err
+			}
+			defer tx.Rollback()
 			updateQuery := `UPDATE sync_outbox
 				SET episode_number = MAX(episode_number, ?),
 				    completion_check_required = MAX(completion_check_required, ?),
 				    season_fully_watched = CASE WHEN ? = 1 THEN ? ELSE season_fully_watched END,
 				    updated_at = ? WHERE id = ?`
-			_, err = r.db.ExecContext(ctx, updateQuery, item.EpisodeNumber, boolToInt(item.CompletionCheckRequired), boolToInt(item.CompletionCheckRequired), boolToInt(item.SeasonFullyWatched), nowStr, existingID)
-			return err == nil, err
+			if _, err := tx.ExecContext(ctx, updateQuery, item.EpisodeNumber, boolToInt(item.CompletionCheckRequired), boolToInt(item.CompletionCheckRequired), boolToInt(item.SeasonFullyWatched), nowStr, existingID); err != nil {
+				return false, err
+			}
+			if err := migratePlaybackObservationTx(ctx, tx, requestID, existingID); err != nil {
+				return false, err
+			}
+			if err := tx.Commit(); err != nil {
+				return false, err
+			}
+			item.ID = existingID
+			return true, nil
 		}
 		// Already queued, processing, or completed - idempotent ignore
 		return false, nil
@@ -323,12 +341,26 @@ func (r *Repository) EnqueueWithResult(ctx context.Context, item *model.OutboxIt
 		args = append(args, model.DirectVideoKeyPrefix+"%", strings.HasPrefix(item.IdempotencyKey, model.DirectVideoKeyPrefix))
 		err := r.db.QueryRowContext(ctx, query, args...).Scan(&pendingID)
 		if err == nil {
-			_, err = r.db.ExecContext(ctx, `UPDATE sync_outbox SET episode_number = MAX(episode_number, ?),
+			tx, err := r.db.BeginTx(ctx, nil)
+			if err != nil {
+				return false, err
+			}
+			defer tx.Rollback()
+			if _, err := tx.ExecContext(ctx, `UPDATE sync_outbox SET episode_number = MAX(episode_number, ?),
 				volume_number = CASE WHEN ? >= episode_number THEN COALESCE(?, volume_number) ELSE volume_number END,
 				completion_check_required = MAX(completion_check_required, ?),
 				season_fully_watched = MAX(season_fully_watched, ?), updated_at = ? WHERE id = ?`,
-				item.EpisodeNumber, item.EpisodeNumber, item.VolumeNumber, boolToInt(item.CompletionCheckRequired), boolToInt(item.SeasonFullyWatched), nowStr, pendingID)
-			return err == nil, err
+				item.EpisodeNumber, item.EpisodeNumber, item.VolumeNumber, boolToInt(item.CompletionCheckRequired), boolToInt(item.SeasonFullyWatched), nowStr, pendingID); err != nil {
+				return false, err
+			}
+			if err := migratePlaybackObservationTx(ctx, tx, requestID, pendingID); err != nil {
+				return false, err
+			}
+			if err := tx.Commit(); err != nil {
+				return false, err
+			}
+			item.ID = pendingID
+			return true, nil
 		}
 		if !errors.Is(err, sql.ErrNoRows) {
 			return false, fmt.Errorf("outbox: find pending work: %w", err)
@@ -399,6 +431,33 @@ func (r *Repository) EnqueueWithResult(ctx context.Context, item *model.OutboxIt
 		return false, err
 	}
 	return true, nil
+}
+
+func migratePlaybackObservationTx(ctx context.Context, tx *sql.Tx, fromID, toID string) error {
+	if fromID == "" || toID == "" || fromID == toID {
+		return nil
+	}
+	var sourceKey string
+	var watchedAt sql.NullString
+	var historical int
+	err := tx.QueryRowContext(ctx, `SELECT source_key, watched_at, historical FROM sync_playback_observations WHERE event_id = ?`, fromID).Scan(&sourceKey, &watchedAt, &historical)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `
+		INSERT INTO sync_playback_observations(event_id, source_key, watched_at, historical)
+		VALUES (?, ?, ?, ?)
+		ON CONFLICT(event_id) DO UPDATE SET
+			source_key = excluded.source_key,
+			watched_at = COALESCE(excluded.watched_at, sync_playback_observations.watched_at),
+			historical = excluded.historical`, toID, sourceKey, watchedAt, historical); err != nil {
+		return err
+	}
+	_, err = tx.ExecContext(ctx, `DELETE FROM sync_playback_observations WHERE event_id = ?`, fromID)
+	return err
 }
 
 func (r *Repository) hasPlaybackObservation(ctx context.Context, eventID string) (bool, error) {

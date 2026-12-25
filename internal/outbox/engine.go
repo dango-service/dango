@@ -260,6 +260,12 @@ func (e *Engine) processBatch(ctx context.Context) {
 
 // CalculateBackoff computes exponential backoff with jitter.
 func CalculateBackoff(retryCount int) time.Duration {
+	if retryCount < 0 {
+		retryCount = 0
+	}
+	if retryCount > 12 {
+		retryCount = 12 // 2^12 = 4096 > 2160 cap; avoids signed int shift overflow
+	}
 	base := 10 * time.Second
 	multiplier := 1 << retryCount // 2^retryCount
 	if multiplier > 2160 {        // Max ~6 hours
@@ -267,8 +273,12 @@ func CalculateBackoff(retryCount int) time.Duration {
 	}
 
 	backoff := base * time.Duration(multiplier)
-	// Add 10-20% jitter to prevent thundering herd
-	jitter := time.Duration(rand.Intn(int(backoff.Milliseconds()/5)+1)) * time.Millisecond
+	// Add 0-20% jitter to prevent thundering herd
+	jitterWindow := int(backoff.Milliseconds()/5) + 1
+	if jitterWindow < 1 {
+		jitterWindow = 1
+	}
+	jitter := time.Duration(rand.Intn(jitterWindow)) * time.Millisecond
 	return backoff + jitter
 }
 
