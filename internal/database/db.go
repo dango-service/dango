@@ -790,6 +790,9 @@ func (d *DB) UpdateUserStatus(ctx context.Context, username string, enabled bool
 		if _, err := tx.ExecContext(ctx, `DELETE FROM user_tokens WHERE user_id = (SELECT id FROM users WHERE username = ?)`, username); err != nil {
 			return fmt.Errorf("dango: revoke API tokens for disabled user %s: %w", username, err)
 		}
+		if _, err := tx.ExecContext(ctx, `DELETE FROM user_token_pins WHERE user_id = (SELECT id FROM users WHERE username = ?)`, username); err != nil {
+			return fmt.Errorf("dango: revoke pairing PINs for disabled user %s: %w", username, err)
+		}
 	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("dango: commit user status update for %s: %w", username, err)
@@ -835,6 +838,9 @@ func (d *DB) UpdateUserPasswordAndRevokeSessions(ctx context.Context, username, 
 	if revokeAPITokens {
 		if _, err := tx.ExecContext(ctx, `DELETE FROM user_tokens WHERE user_id = (SELECT id FROM users WHERE username = ?)`, username); err != nil {
 			return fmt.Errorf("dango: revoke API tokens after password reset: %w", err)
+		}
+		if _, err := tx.ExecContext(ctx, `DELETE FROM user_token_pins WHERE user_id = (SELECT id FROM users WHERE username = ?)`, username); err != nil {
+			return fmt.Errorf("dango: revoke pairing PINs after password reset: %w", err)
 		}
 	}
 	if err := tx.Commit(); err != nil {
@@ -2965,6 +2971,142 @@ func (d *DB) TouchUserToken(ctx context.Context, tokenHash string) error {
 	return nil
 }
 
+// ErrInvalidOrExpiredPin is returned when a pairing PIN does not exist, has expired, or cannot be claimed.
+var ErrInvalidOrExpiredPin = errors.New("invalid or expired pairing PIN")
+
+// ErrPinCollision is returned when a generated pairing PIN hash already exists.
+var ErrPinCollision = errors.New("pairing PIN collision")
+
+// CreateUserTokenPin stores a hashed single-use pairing PIN, pruning expired PINs
+// and keeping at most 5 active PINs per user.
+func (d *DB) CreateUserTokenPin(ctx context.Context, userID, pinHash, name string, now, expiresAt time.Time) error {
+	now = now.UTC()
+	expiresAt = expiresAt.UTC()
+
+	tx, err := d.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("dango: begin create user token pin: %w", err)
+	}
+	defer tx.Rollback()
+
+	if _, err := tx.ExecContext(ctx, `DELETE FROM user_token_pins WHERE expires_at <= ?`, now); err != nil {
+		return fmt.Errorf("dango: prune expired user token pins: %w", err)
+	}
+
+	if _, err := tx.ExecContext(ctx, `
+		DELETE FROM user_token_pins
+		WHERE user_id = ? AND pin_hash NOT IN (
+			SELECT pin_hash FROM user_token_pins
+			WHERE user_id = ?
+			ORDER BY created_at DESC, rowid DESC
+			LIMIT 4
+		)`, userID, userID); err != nil {
+		return fmt.Errorf("dango: bound active user token pins: %w", err)
+	}
+
+	var exists int
+	err = tx.QueryRowContext(ctx, `SELECT 1 FROM user_token_pins WHERE pin_hash = ?`, pinHash).Scan(&exists)
+	if err == nil {
+		return ErrPinCollision
+	}
+	if !errors.Is(err, sql.ErrNoRows) {
+		return fmt.Errorf("dango: check user token pin collision: %w", err)
+	}
+
+	if _, err := tx.ExecContext(ctx, `
+		INSERT INTO user_token_pins (pin_hash, user_id, name, expires_at, created_at)
+		VALUES (?, ?, ?, ?, ?)`, pinHash, userID, name, expiresAt, now); err != nil {
+		return fmt.Errorf("dango: insert user token pin: %w", err)
+	}
+
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("dango: commit user token pin: %w", err)
+	}
+	return nil
+}
+
+// ClaimUserTokenPin atomically consumes an active pairing PIN and mints a personal API token.
+func (d *DB) ClaimUserTokenPin(ctx context.Context, pinHash, fallbackName, tokenHash, tokenPrefix string, now time.Time) (*model.UserToken, string, error) {
+	now = now.UTC()
+
+	tx, err := d.db.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, "", fmt.Errorf("dango: begin claim user token pin: %w", err)
+	}
+	defer tx.Rollback()
+
+	if _, err := tx.ExecContext(ctx, `DELETE FROM user_token_pins WHERE expires_at <= ?`, now); err != nil {
+		return nil, "", fmt.Errorf("dango: prune expired user token pins on claim: %w", err)
+	}
+
+	var (
+		userID        string
+		pinName       string
+		username      string
+		enabledInt    int
+		mustChangeInt int
+	)
+	err = tx.QueryRowContext(ctx, `
+		SELECT p.user_id, p.name, u.username, u.enabled, u.must_change_password
+		FROM user_token_pins p
+		INNER JOIN users u ON u.id = p.user_id
+		WHERE p.pin_hash = ? AND p.expires_at > ?`, pinHash, now).Scan(&userID, &pinName, &username, &enabledInt, &mustChangeInt)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, "", ErrInvalidOrExpiredPin
+	}
+	if err != nil {
+		return nil, "", fmt.Errorf("dango: lookup user token pin: %w", err)
+	}
+
+	res, err := tx.ExecContext(ctx, `DELETE FROM user_token_pins WHERE pin_hash = ?`, pinHash)
+	if err != nil {
+		return nil, "", fmt.Errorf("dango: consume user token pin: %w", err)
+	}
+	affected, err := res.RowsAffected()
+	if err != nil {
+		return nil, "", fmt.Errorf("dango: check consumed user token pin: %w", err)
+	}
+	if affected != 1 {
+		return nil, "", ErrInvalidOrExpiredPin
+	}
+
+	if enabledInt != 1 || mustChangeInt == 1 {
+		if err := tx.Commit(); err != nil {
+			return nil, "", fmt.Errorf("dango: commit burned user token pin: %w", err)
+		}
+		return nil, "", ErrInvalidOrExpiredPin
+	}
+
+	tokenName := strings.TrimSpace(pinName)
+	if tokenName == "" {
+		tokenName = strings.TrimSpace(fallbackName)
+	}
+	if tokenName == "" {
+		tokenName = "KOReader"
+	}
+	if runes := []rune(tokenName); len(runes) > 80 {
+		tokenName = string(runes[:80])
+	}
+
+	if _, err := tx.ExecContext(ctx, `
+		INSERT INTO user_tokens (token_hash, user_id, name, token_prefix, created_at)
+		VALUES (?, ?, ?, ?, ?)`, tokenHash, userID, tokenName, tokenPrefix, now); err != nil {
+		return nil, "", fmt.Errorf("dango: insert token from pairing pin: %w", err)
+	}
+
+	if err := tx.Commit(); err != nil {
+		return nil, "", fmt.Errorf("dango: commit claimed user token pin: %w", err)
+	}
+
+	return &model.UserToken{
+		TokenHash:   tokenHash,
+		UserID:      userID,
+		Name:        tokenName,
+		TokenPrefix: tokenPrefix,
+		CreatedAt:   now,
+	}, username, nil
+}
+
 // GetPosterURLByTrackerID queries library_entries for a stored poster URL matching tracker & id.
 func (d *DB) GetPosterURLByTrackerID(ctx context.Context, tracker, id string) (string, error) {
 	var query string
@@ -3300,23 +3442,33 @@ func (d *DB) UpsertLibraryEntry(ctx context.Context, entry *model.LibraryEntry) 
 			if isReadingMediaType(entry.MediaType) {
 				familySQL = readingLibraryClassSQL(entry.MediaType)
 			}
-			query := `SELECT id, user_id, media_type, title, original_title, year, poster_url, poster_local_path,
-			                 total_episodes, total_volumes, progress, status, tvdb_id, tmdb_id, imdb_id,
-			                 anilist_id, mal_id, last_watched_at, created_at, updated_at, score
-			          FROM library_entries
-			          WHERE user_id = ? AND ` + familySQL + ` AND (` + strings.Join(idClauses, " OR ") + `)` + partGuard + ` LIMIT 1`
 			idArgs := args[1:]
-			args = []any{entry.UserID}
-			if !isReadingMediaType(entry.MediaType) {
-				args = append(args, entry.MediaType)
-			}
-			args = append(args, idArgs...)
-			args = append(args, partArgs...)
-			row := tx.QueryRowContext(ctx, query, args...)
-			if err := scanLibraryEntry(row, &existing); err == nil {
-				found = true
-			} else if !errors.Is(err, sql.ErrNoRows) {
+			mergedExisting, mergedFound, err := mergeMatchingLibraryRowsTx(ctx, tx, entry, familySQL, idClauses, idArgs, partGuard, partArgs)
+			if err != nil {
 				return err
+			}
+			if mergedFound {
+				existing = mergedExisting
+				found = true
+			} else {
+				query := `SELECT id, user_id, media_type, title, original_title, year, poster_url, poster_local_path,
+				                 total_episodes, total_volumes, progress, status, tvdb_id, tmdb_id, imdb_id,
+				                 anilist_id, mal_id, last_watched_at, created_at, updated_at, score
+				          FROM library_entries
+				          WHERE NOT EXISTS(SELECT 1 FROM rating_local_parts rp WHERE rp.library_id=library_entries.id)
+				            AND user_id = ? AND ` + familySQL + ` AND (` + strings.Join(idClauses, " OR ") + `)` + partGuard + ` LIMIT 1`
+				args = []any{entry.UserID}
+				if !isReadingMediaType(entry.MediaType) {
+					args = append(args, entry.MediaType)
+				}
+				args = append(args, idArgs...)
+				args = append(args, partArgs...)
+				row := tx.QueryRowContext(ctx, query, args...)
+				if err := scanLibraryEntry(row, &existing); err == nil {
+					found = true
+				} else if !errors.Is(err, sql.ErrNoRows) {
+					return err
+				}
 			}
 		}
 	}

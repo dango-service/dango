@@ -139,4 +139,21 @@ func TestDatabaseBackupCreateListRestoreDelete(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(tmp, "backups", createResp.Backup.Name)); !os.IsNotExist(err) {
 		t.Fatalf("expected backup archive to be removed")
 	}
+
+	// Second restore while restart is pending must return 409 Conflict
+	secondRestoreReq := httptest.NewRequest(http.MethodPost, "/api/v1/system/backups/restore", bytes.NewReader(restoreBody))
+	secondRestoreReq = secondRestoreReq.WithContext(withAuthKind(withUser(secondRestoreReq.Context(), admin), authKindSession))
+	secondRestoreRec := httptest.NewRecorder()
+	s.handleBackupRestore(secondRestoreRec, secondRestoreReq)
+	if secondRestoreRec.Code != http.StatusConflict {
+		t.Fatalf("expected 409 on second restore before restart, got %d", secondRestoreRec.Code)
+	}
+
+	// ServeHTTP must reject non-health requests with 503 while restore is pending restart
+	apiReq := httptest.NewRequest(http.MethodGet, "/api/v1/system/backups", nil)
+	apiRec := httptest.NewRecorder()
+	s.ServeHTTP(apiRec, apiReq)
+	if apiRec.Code != http.StatusServiceUnavailable {
+		t.Fatalf("expected 503 while restore pending restart, got %d", apiRec.Code)
+	}
 }

@@ -134,3 +134,73 @@ func TestLegacyEnqueueWithResultStillReportsActualCoalescing(t *testing.T) {
 		t.Fatalf("legacy coalescing changed: %+v %v", pending, err)
 	}
 }
+
+func TestReactivatingSimulatedRowMigratesObservationAndReusesID(t *testing.T) {
+	ctx := context.Background()
+	_, raw, userID := setupTestDB(t)
+	repo := outbox.NewRepository(raw)
+
+	sim := &model.OutboxItem{
+		ID:             "sim-existing-id",
+		IdempotencyKey: "play:sim-key",
+		UserID:         userID,
+		Tracker:        "anilist",
+		MediaType:      "anime",
+		MediaItemID:    "anilist:101",
+		TargetMediaID:  "anilist:101",
+		SeriesTitle:    "Simulated Anime",
+		SeasonNumber:   1,
+		EpisodeNumber:  3,
+	}
+	if queued, err := repo.EnqueueWithResult(ctx, sim); err != nil || !queued {
+		t.Fatalf("enqueue initial: queued=%t err=%v", queued, err)
+	}
+	if err := repo.MarkSimulated(ctx, sim.ID); err != nil {
+		t.Fatalf("mark simulated: %v", err)
+	}
+
+	watchedAt := time.Now().UTC().Truncate(time.Second).Format(time.RFC3339Nano)
+	if _, err := raw.ExecContext(ctx, `INSERT INTO sync_playback_observations(event_id,source_key,watched_at,historical) VALUES('new-req-id','play:sim-key',?,0)`, watchedAt); err != nil {
+		t.Fatal(err)
+	}
+	realItem := &model.OutboxItem{
+		ID:             "new-req-id",
+		IdempotencyKey: "play:sim-key",
+		UserID:         userID,
+		Tracker:        "anilist",
+		MediaType:      "anime",
+		MediaItemID:    "anilist:101",
+		TargetMediaID:  "anilist:101",
+		SeriesTitle:    "Simulated Anime",
+		SeasonNumber:   1,
+		EpisodeNumber:  3,
+	}
+	if queued, err := repo.EnqueueWithResult(ctx, realItem); err != nil || !queued {
+		t.Fatalf("reactivate simulated: queued=%t err=%v", queued, err)
+	}
+	if realItem.ID != "sim-existing-id" {
+		t.Fatalf("expected item.ID reused as sim-existing-id, got %q", realItem.ID)
+	}
+	var orphanCount, migratedCount int
+	if err := raw.QueryRowContext(ctx, `SELECT COUNT(*) FROM sync_playback_observations WHERE event_id='new-req-id'`).Scan(&orphanCount); err != nil {
+		t.Fatal(err)
+	}
+	if err := raw.QueryRowContext(ctx, `SELECT COUNT(*) FROM sync_playback_observations WHERE event_id='sim-existing-id' AND watched_at=?`, watchedAt).Scan(&migratedCount); err != nil {
+		t.Fatal(err)
+	}
+	if orphanCount != 0 || migratedCount != 1 {
+		t.Fatalf("expected observation migrated cleanly, orphan=%d migrated=%d", orphanCount, migratedCount)
+	}
+}
+
+func TestCalculateBackoffBoundsNeverPanic(t *testing.T) {
+	for _, retry := range []int{-5, -1, 0, 1, 12, 62, 63, 1000} {
+		d := outbox.CalculateBackoff(retry)
+		if d <= 0 {
+			t.Fatalf("CalculateBackoff(%d) returned non-positive duration %v", retry, d)
+		}
+		if d > 8*time.Hour {
+			t.Fatalf("CalculateBackoff(%d) exceeded bound: %v", retry, d)
+		}
+	}
+}

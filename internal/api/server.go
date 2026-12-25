@@ -48,6 +48,7 @@ type Server struct {
 	db                    *database.DB
 	mux                   *http.ServeMux
 	authLimiter           *IPRateLimiter
+	pinLimiter            *IPRateLimiter
 	encKey                []byte
 	plexSvc               *plexconn.Service
 	jellyfinSvc           *jfconn.Service
@@ -67,6 +68,8 @@ type Server struct {
 	ratingsMu             sync.Mutex
 	reviewResumeMu        sync.Mutex
 	setupMu               sync.Mutex
+	backupMu              sync.Mutex
+	restorePending        atomic.Bool
 	mappingRefreshRunning atomic.Bool
 	catalogMetadataGate   *catalogMetadataGate
 	consoleWriter         io.Writer
@@ -74,6 +77,14 @@ type Server struct {
 	testScanPageBudget    int
 	siloRequestGate       *siloRequestGate
 	siloGateOnce          sync.Once
+	clock                 func() time.Time
+}
+
+func (s *Server) now() time.Time {
+	if s != nil && s.clock != nil {
+		return s.clock()
+	}
+	return time.Now()
 }
 
 // NewServer initializes all API routes and embedded file servers.
@@ -87,6 +98,7 @@ func NewServer(cfg *config.Config, db *database.DB) *Server {
 		db:          db,
 		mux:         http.NewServeMux(),
 		authLimiter: NewIPRateLimiter(10, time.Minute), // 10 attempts per minute
+		pinLimiter:  NewIPRateLimiter(5, time.Minute),  // 5 PIN claim attempts per minute per IP
 		encKey:      encKey,
 		plexSvc:     plexconn.NewService("dango-sync-daemon"),
 		jellyfinSvc: jfconn.NewService("dango-sync-daemon"),
@@ -162,6 +174,9 @@ func (s *Server) Close() error {
 	}
 	if s.authLimiter != nil {
 		s.authLimiter.Close()
+	}
+	if s.pinLimiter != nil {
+		s.pinLimiter.Close()
 	}
 	var errs []error
 	if s.mappingsSvc != nil {
@@ -375,21 +390,30 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	ctx := r.Context()
 
+	if s.restorePending.Load() && r.URL.Path != "/api/v1/health" {
+		writeError(w, http.StatusServiceUnavailable, "Database restored; restart Dango to resume")
+		return
+	}
+
 	var token string
 	var fromQuery bool
-	if cookie, err := r.Cookie(auth.SessionCookieName); err == nil && cookie.Value != "" {
-		token = cookie.Value
-	} else if authHeader := r.Header.Get("Authorization"); strings.HasPrefix(authHeader, "Bearer ") {
-		token = strings.TrimPrefix(authHeader, "Bearer ")
-	} else if apiKey := r.Header.Get("X-API-Key"); apiKey != "" {
-		token = apiKey
-	} else if apiQueryTokenAllowed(r.URL.Path) {
-		if qToken := r.URL.Query().Get("token"); qToken != "" {
-			token = qToken
-			fromQuery = true
-		} else if qKey := r.URL.Query().Get("api_key"); qKey != "" {
-			token = qKey
-			fromQuery = true
+	// PIN claim authenticates solely via the single-use PIN in the request body,
+	// so ignore ambient cookies or stale Bearer tokens when re-pairing a device.
+	if r.URL.Path != "/api/v1/auth/pin/claim" {
+		if cookie, err := r.Cookie(auth.SessionCookieName); err == nil && cookie.Value != "" {
+			token = cookie.Value
+		} else if authHeader := r.Header.Get("Authorization"); strings.HasPrefix(authHeader, "Bearer ") {
+			token = strings.TrimPrefix(authHeader, "Bearer ")
+		} else if apiKey := r.Header.Get("X-API-Key"); apiKey != "" {
+			token = apiKey
+		} else if apiQueryTokenAllowed(r.URL.Path) {
+			if qToken := r.URL.Query().Get("token"); qToken != "" {
+				token = qToken
+				fromQuery = true
+			} else if qKey := r.URL.Query().Get("api_key"); qKey != "" {
+				token = qKey
+				fromQuery = true
+			}
 		}
 	}
 
@@ -683,7 +707,9 @@ func (s *Server) routes() {
 	// User API Tokens & External Scrobble
 	s.mux.HandleFunc("GET /api/v1/user/tokens", s.handleUserTokensGet)
 	s.mux.HandleFunc("POST /api/v1/user/tokens", s.handleUserTokensCreate)
+	s.mux.HandleFunc("POST /api/v1/user/tokens/pin", s.handleUserTokenPinCreate)
 	s.mux.HandleFunc("DELETE /api/v1/user/tokens/{hash}", s.handleUserTokenDelete)
+	s.mux.HandleFunc("POST /api/v1/auth/pin/claim", s.handlePinClaim)
 	s.mux.HandleFunc("POST /api/v1/scrobble", s.handleScrobble)
 	s.mux.HandleFunc("POST /api/v1/scrobble/reading", s.handleScrobble)
 	s.mux.HandleFunc("POST /api/v1/webhook/reading", s.handleScrobble)
@@ -2912,6 +2938,9 @@ func formatEventItem(it model.OutboxItem, username ...string) map[string]any {
 	} else if it.MediaType == "movie" {
 		libraryName = "Movies"
 	}
+	if !isReading && strings.HasPrefix(it.IdempotencyKey, model.DirectVideoKeyPrefix) {
+		serverName = "Scrobble API"
+	}
 	if strings.HasPrefix(it.MediaType, "plan_") {
 		serverName = watchlistSourceLabel(it.IdempotencyKey)
 		progressDiff = "Planning"
@@ -3004,6 +3033,13 @@ func (s *Server) attachPreviousProgress(ctx context.Context, eventID string, eve
 			event["server"] = "Jellyfin"
 		} else if strings.HasPrefix(obs.SourceKey, "plex:") {
 			event["server"] = "Plex"
+		} else if strings.HasPrefix(obs.SourceKey, model.DirectVideoKeyPrefix) {
+			event["server"] = "Scrobble API"
+		}
+	}
+	if fmt.Sprint(event["server"]) == "Unknown" && !model.IsReadingMediaType(fmt.Sprint(event["media_type"])) {
+		if tokenHash, err := s.db.ScrobbleEventTokenHash(ctx, eventID); err == nil && tokenHash != "" {
+			event["server"] = "Scrobble API"
 		}
 	}
 	event["source_type"] = eventSourceType(fmt.Sprint(event["server"]))

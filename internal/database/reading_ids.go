@@ -38,3 +38,26 @@ func (d *DB) ReadingMALID(ctx context.Context, userID, kind string, aniID int) (
 	}
 	return malID, err
 }
+
+func (d *DB) ReadingAniListID(ctx context.Context, userID, kind string, malID int) (int, error) {
+	rows, err := d.db.QueryContext(ctx, `SELECT anilist_id FROM verified_reading_links WHERE user_id = ? AND format_class = ? AND mal_id = ? LIMIT 2`, userID, model.ReadingFormatClass(kind), malID)
+	if err != nil {
+		return 0, err
+	}
+	defer rows.Close()
+	aniID := 0
+	for rows.Next() {
+		var id int
+		if err := rows.Scan(&id); err != nil {
+			return 0, err
+		}
+		if aniID != 0 && aniID != id {
+			return 0, nil
+		}
+		aniID = id
+	}
+	if err := rows.Err(); err != nil {
+		return 0, err
+	}
+	return aniID, nil
+}

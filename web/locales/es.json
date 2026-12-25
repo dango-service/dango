@@ -759,5 +759,12 @@
   "settings_backups_full": "Completa ({count} DBs)",
   "settings_backups_core": "Principal (dango.db)",
   "about_version": "Versión",
-  "about_check_updates": "Buscar actualizaciones"
+  "about_check_updates": "Buscar actualizaciones",
+  "api_pin_generate": "Vincular con PIN",
+  "api_pin_ready_title": "PIN de vinculación listo",
+  "api_pin_ready_desc": "Introduce la URL de Dango y este PIN de 6 dígitos en Kodango (Herramientas -> Kodango -> Vincular con PIN). Un solo uso.",
+  "api_pin_expires_in": "Caduca en {time}",
+  "api_pin_expired": "Caducado",
+  "api_pin_created_toast": "PIN de vinculación generado (válido durante 5 minutos)",
+  "api_pin_copied_toast": "PIN de vinculación copiado"
 }

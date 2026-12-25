@@ -125,6 +125,48 @@ func (m *MultiDispatcher) syncConfirmedLibraryEntry(ctx context.Context, item *m
 	assignIDToken(item.TargetMediaID)
 	assignIDToken(result.RemoteID)
 
+	// Unify entries confirmed by the exact same request (user + idempotency key +
+	// compatible media family + season + episode) so separate trackers update the
+	// same sheet instead of creating split cards. Never pull parent IDs across
+	// seasons or merge conflicting catalog IDs.
+	isReading := model.IsReadingMediaType(mediaType)
+	peerConfirmed := false
+	if (isReading || strings.EqualFold(mediaType, "anime")) && (entry.AniListID == nil || entry.MALID == nil) {
+		if peerAni, peerMAL, err := m.db.ResolveSameRequestPeerIDs(ctx, item.UserID, item.IdempotencyKey, mediaType, item.SeasonNumber, item.EpisodeNumber); err == nil {
+			aniConflict := entry.AniListID != nil && *entry.AniListID > 0 && peerAni > 0 && *entry.AniListID != peerAni
+			malConflict := entry.MALID != nil && *entry.MALID > 0 && peerMAL > 0 && *entry.MALID != peerMAL
+			if !aniConflict && !malConflict {
+				if entry.AniListID == nil && peerAni > 0 {
+					id := peerAni
+					entry.AniListID = &id
+				}
+				if entry.MALID == nil && peerMAL > 0 {
+					id := peerMAL
+					entry.MALID = &id
+				}
+				if peerAni > 0 && peerMAL > 0 {
+					peerConfirmed = true
+				}
+			}
+		}
+		if isReading {
+			if entry.AniListID != nil && *entry.AniListID > 0 && entry.MALID == nil {
+				if linkedMAL, err := m.db.ReadingMALID(ctx, item.UserID, mediaType, *entry.AniListID); err == nil && linkedMAL > 0 {
+					id := linkedMAL
+					entry.MALID = &id
+				}
+			} else if entry.MALID != nil && *entry.MALID > 0 && entry.AniListID == nil {
+				if linkedAni, err := m.db.ReadingAniListID(ctx, item.UserID, mediaType, *entry.MALID); err == nil && linkedAni > 0 {
+					id := linkedAni
+					entry.AniListID = &id
+				}
+			}
+		}
+	}
+	if isReading && peerConfirmed && entry.AniListID != nil && *entry.AniListID > 0 && entry.MALID != nil && *entry.MALID > 0 {
+		_ = m.db.ConfirmReadingIDPair(ctx, item.UserID, mediaType, *entry.AniListID, *entry.MALID)
+	}
+
 	var mapped *mappings.Entry
 	if m.builtins != nil && item.MediaType == "anime" {
 		// Enrich missing cross-IDs from local mappings when available.
