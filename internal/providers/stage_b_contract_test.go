@@ -119,9 +119,16 @@ func TestStageBAllFourBuiltinsExecuteViaOpenAccountAndExecuteContract(t *testing
 			malChapters = r.Form.Get("num_chapters_read")
 			progressVal, _ := strconv.Atoi(malChapters)
 			vols, _ := strconv.Atoi(r.Form.Get("num_volumes_read"))
-			_ = json.NewEncoder(w).Encode(map[string]any{
+			resp := map[string]any{
 				"status": statusOr(malStatus, "reading"), "num_chapters_read": progressVal, "num_volumes_read": vols, "is_rereading": false,
-			})
+			}
+			if startDate := r.Form.Get("start_date"); startDate != "" {
+				resp["start_date"] = startDate
+			}
+			if finishDate := r.Form.Get("finish_date"); finishDate != "" {
+				resp["finish_date"] = finishDate
+			}
+			_ = json.NewEncoder(w).Encode(resp)
 			return
 		}
 		if r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/anime/5114") {
@@ -132,7 +139,14 @@ func TestStageBAllFourBuiltinsExecuteViaOpenAccountAndExecuteContract(t *testing
 			_ = r.ParseForm()
 			malStatus = r.Form.Get("status")
 			prog, _ := strconv.Atoi(r.Form.Get("num_watched_episodes"))
-			_ = json.NewEncoder(w).Encode(map[string]any{"status": malStatus, "score": 0, "num_episodes_watched": prog, "is_rewatching": false})
+			resp := map[string]any{"status": malStatus, "score": 0, "num_episodes_watched": prog, "is_rewatching": false}
+			if startDate := r.Form.Get("start_date"); startDate != "" {
+				resp["start_date"] = startDate
+			}
+			if finishDate := r.Form.Get("finish_date"); finishDate != "" {
+				resp["finish_date"] = finishDate
+			}
+			_ = json.NewEncoder(w).Encode(resp)
 			return
 		}
 		http.NotFound(w, r)

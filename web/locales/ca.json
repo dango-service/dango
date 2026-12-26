@@ -549,8 +549,12 @@
   "review_suggestion_events": "Inclou {count} esdeveniments pendents d’aquest perfil.",
   "review_target_id": "ID de Trakt",
   "review_source_range": "Episodis d’origen",
+  "review_source_chapters": "Capítols d’origen",
   "review_target_range": "Episodis de Trakt",
+  "review_target_episodes": "Episodis de {tracker}",
+  "review_target_chapters": "Capítols de {tracker}",
   "review_target_season": "Temporada de Trakt",
+  "review_target_season_tracker": "Temporada de {tracker}",
   "review_apply_edited_mapping": "Aplica la correspondència editada",
   "review_accept_suggestion": "Accepta la correspondència",
   "review_reject": "Rebutja",
@@ -755,5 +759,12 @@
   "settings_backups_full": "Completa ({count} DBs)",
   "settings_backups_core": "Principal (dango.db)",
   "about_version": "Versió",
-  "about_check_updates": "Cerca actualitzacions"
+  "about_check_updates": "Cerca actualitzacions",
+  "api_pin_generate": "Vincular amb PIN",
+  "api_pin_ready_title": "PIN de vinculació llest",
+  "api_pin_ready_desc": "Introdueix l'URL de Dango i aquest PIN de 6 dígits a Kodango (Eines -> Kodango -> Vincular amb PIN). Un sol ús.",
+  "api_pin_expires_in": "Caduca en {time}",
+  "api_pin_expired": "Caducat",
+  "api_pin_created_toast": "PIN de vinculació generat (vàlid durant 5 minuts)",
+  "api_pin_copied_toast": "PIN de vinculació copiat"
 }

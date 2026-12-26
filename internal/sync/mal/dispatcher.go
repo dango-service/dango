@@ -577,6 +577,8 @@ func (d *Dispatcher) syncConfirmedMangaLibraryEntry(ctx context.Context, item *m
 		if ani, err := strconv.Atoi(strings.TrimPrefix(item.MediaItemID, "anilist:")); err == nil && ani > 0 {
 			entry.AniListID = &ani
 		}
+	} else if linkedAni, err := d.db.ReadingAniListID(ctx, item.UserID, item.MediaType, mangaID); err == nil && linkedAni > 0 {
+		entry.AniListID = &linkedAni
 	} else if d.mappingsSvc != nil {
 		if mapped := d.mappingsSvc.FindByMALForType(mangaID, item.MediaType); mapped != nil && mapped.AniListID > 0 {
 			entry.AniListID = &mapped.AniListID

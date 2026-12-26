@@ -210,7 +210,7 @@ func (s *Server) handleJellyfinLibraries(w http.ResponseWriter, r *http.Request)
 
 	var jfConn *model.MediaConnection
 	for i := range conns {
-		if conns[i].ServerType == "jellyfin" {
+		if conns[i].ServerType == "jellyfin" && conns[i].IsActive {
 			jfConn = &conns[i]
 			break
 		}

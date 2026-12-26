@@ -69,8 +69,9 @@ func BuildPlan(input Input) (model.PlaybackPlan, error) {
 			}
 		}
 	}
+	canBlockStart := observed != nil && (observed.Historical || previousStatus == "COMPLETED" || input.Progress <= before.Progress)
 	if input.Reading && freshOccurrence && before.Exists &&
-		(beforeKnownDate(*observed.WatchedAt, before.StartedAt) || beforeKnownDate(*observed.WatchedAt, before.FinishedAt)) {
+		((canBlockStart && beforeKnownDate(*observed.WatchedAt, before.StartedAt)) || beforeKnownDate(*observed.WatchedAt, before.FinishedAt)) {
 		plan.Skip = true
 		plan.SkipReason = "Reading occurrence predates the tracker's recorded reading dates"
 		return plan, nil
@@ -133,11 +134,18 @@ func BuildPlan(input Input) (model.PlaybackPlan, error) {
 	}
 	missingStart := before.StartedAt == nil || *before.StartedAt == ""
 	missingFinish := before.FinishedAt == nil || *before.FinishedAt == ""
-	if (input.Progress == 1 || volumeCycleStart) && input.Rules.StartedAt && freshOccurrence && ((!isRepeatCycle && (previousStatus != "COMPLETED" || updateRepeatDates || missingStart)) || (isRepeatCycle && (updateRepeatDates || missingStart))) {
+	// Live first-time starts (including when chapter/episode 1 was superseded by 2+)
+	// must still populate StartedAt when the entry has no prior progress or start date.
+	liveFirstStart := (observed == nil || !observed.Historical) && (input.Progress >= 1 || volumeCycleStart) &&
+		(!before.Exists || (before.Progress == 0 && before.Volumes == 0)) && missingStart && !isRepeatCycle && previousStatus != "COMPLETED"
+	if input.Rules.StartedAt && freshOccurrence &&
+		(((input.Progress == 1 || volumeCycleStart) && ((!isRepeatCycle && (previousStatus != "COMPLETED" || updateRepeatDates || missingStart)) || (isRepeatCycle && (updateRepeatDates || missingStart)))) ||
+			liveFirstStart) {
 		date := observed.WatchedAt.Format(time.DateOnly)
 		plan.StartedAt = &date
 	}
-	if (input.Reading || input.DirectLive) && (input.Progress == 1 || volumeCycleStart) && input.Rules.StartedAt && !freshOccurrence && !input.ReceivedAt.IsZero() && (observed == nil || !observed.Historical) && (((!before.Exists || before.Progress == 0 && before.Volumes == 0) && missingStart && !isRepeatCycle && previousStatus != "COMPLETED") || (isRepeatCycle && (updateRepeatDates || missingStart))) {
+	if (input.Reading || input.DirectLive) && input.Rules.StartedAt && !freshOccurrence && !input.ReceivedAt.IsZero() && (observed == nil || !observed.Historical) &&
+		(liveFirstStart || ((input.Progress == 1 || volumeCycleStart) && isRepeatCycle && (updateRepeatDates || missingStart))) {
 		date := input.ReceivedAt.UTC().Format(time.DateOnly)
 		plan.StartedAt = &date
 	}
@@ -235,9 +243,14 @@ func afterKnownFinish(observed time.Time, finish *string) bool {
 }
 
 func beforeKnownDate(observed time.Time, known *string) bool {
-	if known == nil {
+	if known == nil || len(*known) != len("2006-01-02") {
 		return false
 	}
 	date, err := time.Parse(time.DateOnly, *known)
-	return err == nil && observed.Format(time.DateOnly) < date.Format(time.DateOnly)
+	if err != nil {
+		return false
+	}
+	// Tracker dates have no timezone (calendar date up to UTC+14); avoid false
+	// rejections when a late-night local read/watch is timestamped in UTC.
+	return observed.UTC().Before(date.Add(-14 * time.Hour))
 }

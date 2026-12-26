@@ -567,6 +567,17 @@ CREATE TABLE IF NOT EXISTS user_tokens (
 );
 CREATE INDEX IF NOT EXISTS idx_tokens_user ON user_tokens(user_id);
 
+CREATE TABLE IF NOT EXISTS user_token_pins (
+    pin_hash   TEXT PRIMARY KEY,
+    user_id    TEXT NOT NULL,
+    name       TEXT NOT NULL DEFAULT '',
+    expires_at DATETIME NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_token_pins_user ON user_token_pins(user_id);
+CREATE INDEX IF NOT EXISTS idx_token_pins_expires ON user_token_pins(expires_at);
+
 -- Catalog episode totals are shared between users and survive daemon rebuilds.
 CREATE TABLE IF NOT EXISTS catalog_episode_counts (
     provider TEXT NOT NULL,

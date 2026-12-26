@@ -549,8 +549,12 @@
   "review_suggestion_events": "Covers {count} pending events for this profile.",
   "review_target_id": "Trakt ID",
   "review_source_range": "Source episodes",
+  "review_source_chapters": "Source chapters",
   "review_target_range": "Trakt episodes",
+  "review_target_episodes": "{tracker} episodes",
+  "review_target_chapters": "{tracker} chapters",
   "review_target_season": "Trakt season",
+  "review_target_season_tracker": "{tracker} season",
   "review_apply_edited_mapping": "Apply edited correspondence",
   "review_accept_suggestion": "Accept correspondence",
   "review_reject": "Reject",
@@ -755,5 +759,12 @@
   "settings_backups_full": "Full ({count} DBs)",
   "settings_backups_core": "Core (dango.db)",
   "about_version": "Version",
-  "about_check_updates": "Check for updates"
+  "about_check_updates": "Check for updates",
+  "api_pin_generate": "Pair with PIN",
+  "api_pin_ready_title": "Pairing PIN Ready",
+  "api_pin_ready_desc": "Enter your Dango URL and this 6-digit PIN in Kodango (Tools -> Kodango -> Pair with PIN). Single use.",
+  "api_pin_expires_in": "Expires in {time}",
+  "api_pin_expired": "Expired",
+  "api_pin_created_toast": "Pairing PIN generated (valid for 5 minutes)",
+  "api_pin_copied_toast": "Pairing PIN copied"
 }

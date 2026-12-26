@@ -30,6 +30,18 @@ func (d *Dispatcher) sourceEpisodeCatalog(ctx context.Context, item *model.Outbo
 	return catalog.Episodes, server, nil
 }
 
+func (d *Dispatcher) hasSupportedSourceCatalog(ctx context.Context, item *model.OutboxItem) bool {
+	if d == nil || d.db == nil || item == nil || item.ID == "" {
+		return false
+	}
+	observation, err := d.db.GetPlaybackObservation(ctx, item.ID)
+	if err != nil || observation == nil {
+		return false
+	}
+	sk := observation.SourceKey
+	return strings.HasPrefix(sk, "plex:") || strings.HasPrefix(sk, "jellyfin:") || strings.HasPrefix(sk, "silo:")
+}
+
 func (d *Dispatcher) sourceEpisodeCatalogWithMetadata(ctx context.Context, item *model.OutboxItem) (*EpisodeCatalog, string, error) {
 	observation, err := d.db.GetPlaybackObservation(ctx, item.ID)
 	if err != nil || observation == nil {

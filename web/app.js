@@ -3,18 +3,18 @@ const DEFAULT_ANIME_MAPPINGS_URL = "https://github.com/anibridge/anibridge-mappi
 const LEGACY_ANIME_MAPPINGS_URL = "https://raw.githubusercontent.com/anibridge/anibridge-mappings/main/mappings.json";
 const Icons = {
   silo: `<img src="/assets/silo-server.svg" class="silo-icon" width="16" height="16" alt="" aria-hidden="true">`,
-  eye: `<svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`,
-  trash: `<svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`,
-  check: `<svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg>`,
-  cross: `<svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`,
-  refresh: `<svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>`,
-  undo: `<svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true" focusable="false"><path d="m9 14-5-5 5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>`,
-  clock: `<svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`,
-  plex: `<svg viewBox="0 0 24 24" width="12" height="12" fill="#e5a00d" style="vertical-align: -1px; flex-shrink: 0;"><path d="M12 2L4 12l8 10h4.5L8.5 12 16.5 2H12z"/></svg>`,
-  anilist: `<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" style="vertical-align: -1px; flex-shrink: 0;"><path d="M24 17.53v2.421c0 .71-.391 1.101-1.1 1.101h-5l-.057-.165L11.84 3.736c.106-.502.46-.788 1.053-.788h2.422c.71 0 1.1.391 1.1 1.1v12.38H22.9c.71 0 1.1.392 1.1 1.101zM11.034 2.947l6.337 18.104h-4.918l-1.052-3.131H6.019l-1.077 3.131H0L6.361 2.948h4.673zm-.66 10.96-1.69-5.014-1.541 5.015h3.23z"/></svg>`,
-  mal: `<svg viewBox="0 0 1024 1024" width="13" height="13" style="vertical-align: -1px; flex-shrink: 0;"><circle cx="512" cy="512" r="512" fill="currentColor" fill-opacity="0.22"/><path d="M432.49 410.61V590.3l-44.86-.06V479l-43.31 51.29-42.43-52.44-.43 112.75H256V410.65h47l39.79 54.29 43-54.31zm184.06 44.14.53 135.15h-50.45l-.17-61.25h-59.73c1.49 10.65 4.48 27 8.9 38 3.31 8.13 6.36 16 12.44 24.06l-36.37 24c-7.45-13.57-13.27-28.52-18.73-44.42a198.31 198.31 0 0 1-10.82-46.49c-1.81-16-2.07-31.38 2.28-47.19a83.37 83.37 0 0 1 24.77-39.81c6.68-6.25 16-10.67 23.47-14.66s15.85-5.63 23.62-7.66a158 158 0 0 1 25.41-3.9c8.49-.73 23.62-1.41 51-.6l11.63 37.31h-58.78c-12.65.17-18.73 0-28.61 4.46a47.7 47.7 0 0 0-27.26 41l56.81.7.81-38.61h49.26zM701.72 410v141.35L768 552l-9.17 37.87H656.28V409.33z" fill="currentColor"/></svg>`,
-  simkl: `<svg viewBox="0 0 1536 1536" width="13" height="13" fill="currentColor" style="vertical-align: -1px; flex-shrink: 0;"><path d="M205.832 970.284c0 35.322 1.82 65.9 5.433 91.774 6.709 53.176 28.198 94.359 64.507 123.51 33.579 27.302 88.907 45.656 165.984 55.065 63.178 7.983 165.983 11.993 308.45 11.993 234.287 0 377.455-7.982 429.428-23.947 52.859-15.964 90.936-45.77 114.232-89.46 23.295-44.153 34.944-113.446 34.944-207.843 0-84.525-11.907-145.798-35.645-183.858-15.702-25.836-36.64-45.772-62.885-59.885-26.244-14.074-61.52-24.64-105.9-31.697-43.937-7.018-145.452-12.917-304.58-17.622-175.752-5.63-274.576-11.49-296.545-17.584-26.024-7.519-39-28.188-39-62.006 0-35.205 12.312-57.03 36.972-65.514 21.97-7.018 92.115-10.566 210.476-10.566 119.65 0 194.955 1.427 225.92 4.203 34.942 3.317 55.584 18.04 61.85 44.26 2.25 8.908 3.835 24.833 4.72 47.777h271c.368-22.442.589-38.83.589-49.127 0-95.475-21.527-161.676-64.58-198.657-31.847-26.683-83.858-45.386-156.032-56.183-54.7-7.944-148.4-11.915-281.099-11.915-204.024 0-333.149 4.704-387.407 14.075-60.082 10.797-104.942 33.047-134.505 66.748-39.477 44.538-59.198 121.158-59.198 229.823 0 51.555 4.017 93.278 12.09 125.129 14.338 57.649 44.822 98.407 91.451 122.276 36.309 18.741 98.861 29.538 187.622 32.353 34.058.926 108.444 4.204 223.228 9.833 111.172 5.63 184.23 8.445 219.212 8.445 50.645.926 82.678 8.213 96.168 21.787 9.843 9.832 14.783 26.915 14.783 51.286 0 35.63-7.852 58.612-23.518 68.908-11.206 7.018-34.502 11.953-69.887 14.73-18.837.963-87.84 1.658-207.011 2.12-86.954-.462-138.265-.924-153.93-1.387-31.369-.926-53.338-2.584-65.871-4.936-12.532-2.314-23.738-6.44-33.58-12.996-18.835-13.573-28.014-44.036-27.571-91.389H205.832v50.824-.347z"/></svg>`,
-  trakt: `<svg viewBox="0 0 32 32" width="13" height="13" fill="currentColor" style="vertical-align: -1px; flex-shrink: 0;"><path d="M16 32c-8.817 0-16-7.183-16-16s7.183-16 16-16c8.817 0 16 7.183 16 16s-7.183 16-16 16zM16 1.615c-7.932 0-14.385 6.453-14.385 14.385s6.453 14.385 14.385 14.385c7.932 0 14.385-6.453 14.385-14.385s-6.453-14.385-14.385-14.385zM6.521 24.708c2.339 2.557 5.724 4.152 9.479 4.152 1.917 0 3.735-0.417 5.369-1.167l-8.932-8.907zM25.573 24.62c2.052-2.281 3.307-5.323 3.307-8.625 0-5.177-3.047-9.62-7.421-11.677l-8.12 8.099 12.219 12.204zM12.401 13.38l-6.765 6.74-0.907-0.907 15.421-15.416c-1.301-0.437-2.692-0.677-4.151-0.677-7.115-0.005-12.885 5.765-12.885 12.88 0 2.896 0.953 5.573 2.588 7.735l6.74-6.74 0.479 0.437 9.663 9.661c0.197-0.109 0.38-0.219 0.556-0.353l-10.703-10.672-6.468 6.473-0.907-0.905 7.38-7.381 0.479 0.443 11.281 11.251c0.177-0.136 0.339-0.292 0.5-0.421l-12.181-12.157-0.109 0.021zM16.464 14.749l-0.901-0.9 6.38-6.385 0.907 0.916-6.385 6.38zM22.521 5.979l-7.36 7.36-0.907-0.907 7.36-7.359 0.907 0.911z"/></svg>`
+  eye: `<svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><use href="assets/icons.svg#icon-968348bb"></use></svg>`,
+  trash: `<svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><use href="assets/icons.svg#icon-38cfee60"></use></svg>`,
+  check: `<svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><use href="assets/icons.svg#icon-a1f4e8b7"></use></svg>`,
+  cross: `<svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><use href="assets/icons.svg#icon-bd01a635"></use></svg>`,
+  refresh: `<svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><use href="assets/icons.svg#icon-33acbf00"></use></svg>`,
+  undo: `<svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true" focusable="false"><use href="assets/icons.svg#icon-6e62ca36"></use></svg>`,
+  clock: `<svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><use href="assets/icons.svg#icon-f538468f"></use></svg>`,
+  plex: `<svg viewBox="0 0 24 24" width="12" height="12" fill="#e5a00d" style="vertical-align: -1px; flex-shrink: 0;"><use href="assets/icons.svg#icon-5dc721f6"></use></svg>`,
+  anilist: `<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" style="vertical-align: -1px; flex-shrink: 0;"><use href="assets/icons.svg#icon-5fa9b1cd"></use></svg>`,
+  mal: `<svg viewBox="0 0 1024 1024" width="13" height="13" style="vertical-align: -1px; flex-shrink: 0;"><use href="assets/icons.svg#icon-8402ddc9"></use></svg>`,
+  simkl: `<svg viewBox="0 0 1536 1536" width="13" height="13" fill="currentColor" style="vertical-align: -1px; flex-shrink: 0;"><use href="assets/icons.svg#icon-a48aa0fb"></use></svg>`,
+  trakt: `<svg viewBox="0 0 32 32" width="13" height="13" fill="currentColor" style="vertical-align: -1px; flex-shrink: 0;"><use href="assets/icons.svg#icon-c5140fb6"></use></svg>`
 };
 
 async function parseResponse(res) {
@@ -46,9 +46,9 @@ function togglePasswordVisibility(inputId, iconId) {
     const icon = document.getElementById(iconId);
     if (icon) {
       if (isPass) {
-        icon.innerHTML = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>`;
+        icon.innerHTML = `<use href="assets/icons.svg#icon-eye-off"></use>`;
       } else {
-        icon.innerHTML = `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"></path><circle cx="12" cy="12" r="3"></circle>`;
+        icon.innerHTML = `<use href="assets/icons.svg#icon-eye"></use>`;
       }
     }
   }
@@ -787,11 +787,11 @@ function getReadingAPIEndpoint() {
   return `${window.location.origin}/api/v1/scrobble`;
 }
 
-function copyReadingAPIEndpoint() {
+function copyReadingAPIEndpoint(btn) {
   const endpoint = document.getElementById("reading-api-endpoint");
   const value = getReadingAPIEndpoint();
   if (endpoint) endpoint.value = value;
-  copyTextToClipboard(value, "Scrobble API URL copied");
+  copyTextToClipboard(value, "Scrobble API URL copied", btn);
 }
 
 async function createReadingAPIToken() {
@@ -832,32 +832,115 @@ async function createReadingAPIToken() {
   }
 }
 
-function copyReadingAPIKey() {
+function copyReadingAPIKey(btn) {
   const input = document.getElementById("reading-api-token-value");
-  if (input?.value) copyTextToClipboard(input.value, "Scrobble API key copied");
+  if (input?.value) copyTextToClipboard(input.value, "Scrobble API key copied", btn);
 }
 
-function copyTextToClipboard(value, successMessage) {
-  if (navigator.clipboard?.writeText) {
-    navigator.clipboard.writeText(value).then(
-      () => showToast(successMessage, "info"),
-      () => fallbackCopyText(value, successMessage)
-    );
-    return;
+let readingPinTimer = null;
+let userPinTimer = null;
+
+function formatPairingPin(pin) {
+  const cleaned = String(pin || "").replace(/\D/g, "");
+  if (cleaned.length === 6) return `${cleaned.slice(0, 3)} ${cleaned.slice(3)}`;
+  return cleaned || "------";
+}
+
+function formatPinCountdown(remainingSeconds) {
+  const secs = Math.max(0, Math.floor(remainingSeconds));
+  if (secs <= 0) {
+    return window.DangoI18n?.t("api_pin_expired", "Expired") || "Expired";
   }
-  fallbackCopyText(value, successMessage);
+  const mm = String(Math.floor(secs / 60)).padStart(2, "0");
+  const ss = String(secs % 60).padStart(2, "0");
+  const timeStr = `${mm}:${ss}`;
+  return window.DangoI18n?.t("api_pin_expires_in", `Expires in ${timeStr}`, { time: timeStr }) || `Expires in ${timeStr}`;
 }
 
-function fallbackCopyText(value, successMessage) {
-  const input = document.createElement("textarea");
-  input.value = value;
-  input.style.position = "fixed";
-  input.style.opacity = "0";
-  document.body.appendChild(input);
-  input.select();
-  const copied = document.execCommand("copy");
-  input.remove();
-  showToast(copied ? successMessage : "Copy failed; select and copy the value manually.", copied ? "info" : "warning");
+function startPinCountdown(slot, expiryEl, expiresAtISO, fallbackSeconds) {
+  const clearExisting = () => {
+    if (slot === "reading" && readingPinTimer) {
+      clearInterval(readingPinTimer);
+      readingPinTimer = null;
+    } else if (slot === "user" && userPinTimer) {
+      clearInterval(userPinTimer);
+      userPinTimer = null;
+    }
+  };
+  clearExisting();
+  if (!expiryEl) return;
+
+  const parsedMs = expiresAtISO ? Date.parse(expiresAtISO) : NaN;
+  const deadlineMs = Number.isFinite(parsedMs) ? parsedMs : Date.now() + (Number(fallbackSeconds) || 300) * 1000;
+
+  const tick = () => {
+    const remaining = Math.ceil((deadlineMs - Date.now()) / 1000);
+    expiryEl.textContent = formatPinCountdown(remaining);
+    if (remaining <= 0) clearExisting();
+  };
+  tick();
+  const handle = setInterval(tick, 1000);
+  if (slot === "reading") readingPinTimer = handle;
+  else userPinTimer = handle;
+}
+
+async function createReadingAPIPin() {
+  const button = document.getElementById("btn-create-reading-api-pin");
+  const alertEl = document.getElementById("reading-api-token-alert");
+  const banner = document.getElementById("reading-api-pin-created");
+  const pinEl = document.getElementById("reading-api-pin-value");
+  const expiryEl = document.getElementById("reading-api-pin-expiry");
+  const nameInput = document.getElementById("reading-api-token-name");
+  if (alertEl) alertEl.style.display = "none";
+  if (banner) banner.style.display = "none";
+  if (button) button.disabled = true;
+
+  try {
+    const name = nameInput?.value.trim() || "";
+    const response = await fetch("/api/v1/user/tokens/pin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name })
+    });
+    const data = await parseResponse(response);
+    if (!response.ok) throw new Error(data.error || "Could not generate pairing PIN");
+
+    if (pinEl) {
+      pinEl.dataset.rawPin = data.pin || "";
+      pinEl.textContent = formatPairingPin(data.pin);
+    }
+    if (banner) banner.style.display = "block";
+    startPinCountdown("reading", expiryEl, data.expires_at, data.expires_in);
+    showToast(window.DangoI18n?.t("api_pin_created_toast", "Pairing PIN generated (valid for 5 minutes)") || "Pairing PIN generated (valid for 5 minutes)", "success");
+  } catch (error) {
+    if (alertEl) {
+      alertEl.textContent = error.message || "Could not generate pairing PIN";
+      alertEl.style.display = "block";
+    } else {
+      showToast(error.message || "Could not generate pairing PIN", "error");
+    }
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+function copyReadingAPIPin(btn) {
+  const pinEl = document.getElementById("reading-api-pin-value");
+  const raw = pinEl?.dataset?.rawPin || "";
+  if (raw) copyTextToClipboard(raw, window.DangoI18n?.t("api_pin_copied_toast", "Pairing PIN copied") || "Pairing PIN copied", btn);
+}
+
+function copyTextToClipboard(value, successMessage, btn) {
+  return copyToClipboard(value, btn).then(
+    (ok) => {
+      if (ok && successMessage) showToast(successMessage, "info");
+      return ok;
+    },
+    () => {
+      showToast("Copy failed; select and copy the value manually.", "warning");
+      return false;
+    }
+  );
 }
 
 function switchTrackerTab(subtab) {
@@ -1114,7 +1197,7 @@ function selectModalTracker(index) {
 function payloadSourceLabel(event) {
   const labels = {
     plex_webhook: "Plex", jellyfin_webhook: "Jellyfin", silo: "Silo",
-    reading_api: "Reader API", dango_library: "Dango Library",
+    reading_api: "Reader API", scrobble_api: "Scrobble API", dango_library: "Dango Library",
     dango_watchlist: "Dango Watchlist", plex_watchlist: "Plex Watchlist",
     silo_watchlist: "Silo Watchlist", jellyfin_favorites: "Jellyfin Favorites",
   };
@@ -1323,7 +1406,7 @@ async function retryModalPayloadEvent() {
   } finally {
     if (btn) {
       btn.disabled = false;
-      btn.innerHTML = `<svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none" style="vertical-align: middle; margin-right: 4px;"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg> Retry Sync`;
+      btn.innerHTML = `<svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none" style="vertical-align: middle; margin-right: 4px;"><use href="assets/icons.svg#icon-33acbf00"></use></svg> Retry Sync`;
     }
   }
 }
@@ -1381,7 +1464,7 @@ function setTimelineFilter(filter, el) {
     if (!activeBtn.querySelector(".outcome-active-badge")) {
       const badge = document.createElement("div");
       badge.className = "outcome-active-badge";
-      badge.innerHTML = `<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg><span>Active</span>`;
+      badge.innerHTML = `<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5"><use href="assets/icons.svg#icon-4d45643d"></use></svg><span>Active</span>`;
       activeBtn.appendChild(badge);
     }
   }
@@ -2141,11 +2224,11 @@ async function loadTimeline(preserveLoaded = false) {
     const posterThumb = item.image ? `
       <img src="${escapeHtml(item.image)}" style="width: 100%; height: 100%; object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
       <div style="display: none; width: 100%; height: 100%; align-items: center; justify-content: center; opacity: 0.35;">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="2"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><use href="assets/icons.svg#icon-f47e54d3"></use></svg>
       </div>
     ` : `
       <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; opacity: 0.35;">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="2"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><use href="assets/icons.svg#icon-f47e54d3"></use></svg>
       </div>
     `;
 
@@ -2463,7 +2546,7 @@ async function loadReviewQueue() {
       ` : "";
 
       const userCol = isAdmin ? `
-        <td>
+        <td class="review-col-user">
           <span style="display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.5rem; background: var(--bg-hover); border: 1px solid var(--border-default); border-radius: 4px; color: var(--accent-cyan);">@${escapeHtml(item.username || item.user_id || "admin")}</span>
         </td>
       ` : "";
@@ -2603,6 +2686,15 @@ async function loadReviewQueue() {
         return;
       }
 
+      const targetProviderLabel = (typeof getProviderDisplayName === "function" ? getProviderDisplayName(item.target_provider) : "") || ({ mal: "MyAnimeList", myanimelist: "MyAnimeList", anilist: "AniList", trakt: "Trakt", simkl: "Simkl" })[String(item.target_provider || "").toLowerCase()] || String(item.target_provider || "Tracker").toUpperCase();
+      const sourceRangeLabel = isReadingReview
+        ? translateText("review_source_chapters", "Source chapters")
+        : translateText("review_source_range", "Source episodes");
+      const targetRangeLabel = isReadingReview
+        ? translateText("review_target_chapters", "{tracker} chapters", { tracker: targetProviderLabel })
+        : translateText("review_target_episodes", "{tracker} episodes", { tracker: targetProviderLabel });
+      const targetSeasonLabel = translateText("review_target_season_tracker", "{tracker} season", { tracker: targetProviderLabel });
+
       tr.className = "review-candidate-row";
       tr.innerHTML = `
         ${userCol}
@@ -2611,22 +2703,22 @@ async function loadReviewQueue() {
           <div style="font-size: 0.75rem; color: var(--text-secondary);">${escapeHtml(item.source_provider)}:${escapeHtml(item.source_id)} ${escapeHtml(sourcePosition)}</div>
         </td>
         <td class="review-col-candidate">
-          <div style="font-weight: 600; color: var(--accent-cyan);">${escapeHtml(unavailableSuppliedID ? translateText("review_supplied_id_unverified", "Supplied ID could not be verified") : hasCandidateID ? (item.candidate_title || item.series_title) : (item.candidate_title && rawCandidateID !== "0" && rawCandidateID !== "-1" ? `${item.candidate_title} (ID pendiente)` : translateText("review_no_candidate_found", "No valid catalog candidate; enter tracker ID")))}${item.candidate_year && hasCandidateID ? ` (${item.candidate_year})` : ""}</div>
-          <input type="text" class="form-control form-control-sm target-id-input" value="${escapeHtml(displayCandidateID)}" placeholder="${escapeHtml(item.target_provider)} ID" data-id="${item.id}" style="width: 150px;">
+          <div style="font-weight: 600; color: var(--accent-cyan);">${(() => { const lbl = unavailableSuppliedID ? translateText("review_supplied_id_unverified", "Supplied ID could not be verified") : hasCandidateID ? (item.candidate_title || item.series_title) : (item.candidate_title && rawCandidateID !== "0" && rawCandidateID !== "-1" ? `${item.candidate_title} (ID pendiente)` : translateText("review_no_candidate_found", "No valid catalog candidate; enter tracker ID")); const yr = item.candidate_year && hasCandidateID && !String(lbl).trim().endsWith(`(${item.candidate_year})`) ? ` (${item.candidate_year})` : ""; return `${escapeHtml(lbl)}${yr}`; })()}</div>
+          <input type="text" class="form-control form-control-sm target-id-input" value="${escapeHtml(displayCandidateID)}" placeholder="${escapeHtml(targetProviderLabel)} ID" data-id="${item.id}" style="width: 150px;">
           ${item.target_provider === "trakt" && reviewScope.media_type === "anime" && !reviewScope.video_format && reviewScope.idempotency_key ? `<label class="review-cell-label">Video format<select class="form-control form-control-sm review-video-format" data-id="${escapeHtml(item.id)}"><option value="">Choose format</option><option value="movie">Movie</option><option value="series">Series</option></select></label>` : ""}
           ${canAnalyzeEpisodes ? `<button class="btn btn-sm btn-outline-info btn-suggest-episodes" data-id="${escapeHtml(item.id)}" style="margin-top: 0.35rem;">${escapeHtml(translateText("review_analyze_suggestion", "Analyze episode correspondence"))}</button>` : ""}
           ${(["mal", "myanimelist", "anilist"].includes(String(item.target_provider).toLowerCase()) || (typeof providerSupportsCapability === "function" && providerSupportsCapability(item.target_provider, "supports_metadata_lookup"))) && reviewScope.manual_episode_mapping ? `<button class="btn btn-sm btn-outline-info btn-check-episodes" data-id="${item.id}" style="margin-top: 0.35rem;">Check catalog episodes</button>` : ""}
           ${item.catalog_episodes !== undefined ? `<div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">Catalog: ${item.catalog_episodes || "unknown"} episodes${item.catalog_status ? ` · ${escapeHtml(item.catalog_status)}` : ""}</div>` : ""}
-          <div style="font-size: 0.75rem; color: var(--text-muted);"><span class="badge-tag-tracker">${escapeHtml(typeof getProviderDisplayName === "function" ? getProviderDisplayName(item.target_provider).toUpperCase() : item.target_provider.toUpperCase())}</span>${hasCandidateID ? ` ID: ${escapeHtml(displayCandidateID)} · ` : " "}${escapeHtml(matchDescription)}</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.35rem;"><span class="badge-tag-tracker">${escapeHtml(targetProviderLabel.toUpperCase())}</span>${hasCandidateID ? ` ID: ${escapeHtml(displayCandidateID)} · ` : " "}${escapeHtml(matchDescription)}</div>
         </td>
         <td class="review-col-source-range">
-          <label class="review-cell-label"><span class="review-label-text">${escapeHtml(translateText("review_source_range", "Source episodes"))}</span><input type="text" class="form-control form-control-sm source-range-input" value="${escapeHtml(item.proposed_src_range || String(item.episode))}" data-id="${item.id}" style="width: 85px;"></label>
+          <label class="review-cell-label"><span class="review-label-text">${escapeHtml(sourceRangeLabel)}</span><input type="text" class="form-control form-control-sm source-range-input" value="${escapeHtml(item.proposed_src_range || String(item.episode))}" data-id="${item.id}" style="width: 85px;"></label>
         </td>
         <td class="review-col-target-range">
-          <label class="review-cell-label"><span class="review-label-text">${escapeHtml(translateText("review_target_range", "Trakt episodes"))}</span><input type="text" class="form-control form-control-sm target-range-input" value="${escapeHtml(item.proposed_target_range || item.target_range || (isReadingReview ? "1-" : ""))}" placeholder="${isReadingReview ? "chapter range" : "episode, e.g. 6"}" data-id="${item.id}" style="width: 95px;"></label>
+          <label class="review-cell-label"><span class="review-label-text">${escapeHtml(targetRangeLabel)}</span><input type="text" class="form-control form-control-sm target-range-input" value="${escapeHtml(item.proposed_target_range || item.target_range || (isReadingReview ? "1-" : ""))}" placeholder="${isReadingReview ? "chapter range" : "episode, e.g. 6"}" data-id="${item.id}" style="width: 95px;"></label>
         </td>
-        <td class="review-col-target-season">
-          <label class="review-cell-label"><span class="review-label-text">${escapeHtml(translateText("review_target_season", "Trakt season"))}</span>${isReadingReview ? "—" : `<input type="number" min="0" class="form-control form-control-sm target-season-input" value="${escapeHtml(reviewScope.target_season ?? "")}" placeholder="${escapeHtml(String(item.season))}" data-id="${item.id}" style="width: 75px;">`}</label>
+        <td class="review-col-target-season${isReadingReview ? " review-col-hidden-reading" : ""}">
+          <label class="review-cell-label"><span class="review-label-text">${escapeHtml(targetSeasonLabel)}</span>${isReadingReview ? "—" : `<input type="number" min="0" class="form-control form-control-sm target-season-input" value="${escapeHtml(reviewScope.target_season ?? "")}" placeholder="${escapeHtml(String(item.season))}" data-id="${item.id}" style="width: 75px;">`}</label>
         </td>
         <td class="review-col-status"><span class="badge-tag-scrobble">${escapeHtml(item.status)}</span></td>
         <td class="review-col-actions">
@@ -2891,8 +2983,8 @@ async function loadDLQ() {
         <td data-label="Event ID" class="dlq-col-id">
           <div class="dlq-id-box">
             <code>${escapeHtml(item.id.slice(0, 8))}</code>
-            <button type="button" class="btn btn-xs btn-ghost btn-copy-dlq" onclick="copyDLQId('${escapeHtml(item.id)}')" title="${escapeHtml(t('dlq_copy_id', 'Copy ID'))}" aria-label="Copy event ID">
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            <button type="button" class="btn btn-xs btn-ghost btn-copy-dlq" onclick="copyDLQId('${escapeHtml(item.id)}', this)" title="${escapeHtml(t('dlq_copy_id', 'Copy ID'))}" aria-label="Copy event ID">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-b6995a43"></use></svg>
             </button>
           </div>
         </td>
@@ -2914,24 +3006,11 @@ async function loadDLQ() {
   }
 }
 
-async function copyDLQId(id) {
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(id);
-    } else {
-      const textarea = document.createElement("textarea");
-      textarea.value = id;
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand("copy");
-      document.body.removeChild(textarea);
-    }
-    showToast(t("dlq_copied", "ID copied to clipboard"), "info");
-  } catch (_) {
-    showToast(id, "info");
-  }
+function copyDLQId(id, btn) {
+  return copyToClipboard(id, btn).then(
+    () => showToast(t("dlq_copied", "ID copied to clipboard"), "info"),
+    () => showToast(id, "info")
+  );
 }
 
 async function retryDLQ(id) {
@@ -3146,7 +3225,7 @@ function renderOverrides() {
     }).join("")}</div>` : `<span class="override-range-label">${escapeHtml(t(isReading ? "ov_chapters" : "ov_episodes"))} <strong>${escapeHtml(sourceRange)}</strong>${identityOnly ? "" : ` <span aria-hidden="true">→</span> <strong>${escapeHtml(isAllSkip ? t("ov_skip_badge", "Ignored / Skip") : targetRange)}</strong>`}</span>`;
 
     const destinationHtml = targetURL
-      ? `<a class="override-target-link" href="${escapeHtml(targetURL)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(overrideText("ov_open_entry", { provider: targetLabel, id: rule.target_id }))}"><span class="override-tracker-mark" aria-hidden="true">${Icons[provider] || "↗"}</span><span>${escapeHtml(targetLabel)}</span><span class="override-reference-id">#${escapeHtml(rule.target_id)}</span><svg class="override-external-icon" aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 4h6v6M20 4 10 14M10 4H4v16h16v-6"></path></svg></a>`
+      ? `<a class="override-target-link" href="${escapeHtml(targetURL)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(overrideText("ov_open_entry", { provider: targetLabel, id: rule.target_id }))}"><span class="override-tracker-mark" aria-hidden="true">${Icons[provider] || "↗"}</span><span>${escapeHtml(targetLabel)}</span><span class="override-reference-id">#${escapeHtml(rule.target_id)}</span><svg class="override-external-icon" aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><use href="assets/icons.svg#icon-410ed34c"></use></svg></a>`
       : `<span class="override-target-link"><span>${escapeHtml(targetLabel)}</span>${isAllSkip ? `<span class="override-reference-id">(${escapeHtml(t("ov_skip_badge", "Ignored / Skip"))})</span>` : ""}</span>`;
 
     const badgeClass = isAllSkip ? " is-skip" : (identityOnly ? " is-catalog" : "");
@@ -3157,10 +3236,10 @@ function renderOverrides() {
     card.setAttribute("role", "listitem");
     card.dataset.overrideId = rule.id;
     card.innerHTML = `
-      <div class="override-work"><span class="override-work-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="3" width="16" height="18" rx="3"></rect><path d="M8 7h8M8 11h5M8 17h8"></path></svg></span><div class="override-work-copy"><h2>${escapeHtml(title)}</h2><div class="override-reference"><span>${escapeHtml(overrideProviderLabel(rule.source_provider))}</span><span class="override-reference-id">${escapeHtml(rule.source_provider === "title" ? rule.source_id : `#${rule.source_id}`)}</span></div></div></div>
+      <div class="override-work"><span class="override-work-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5"><use href="assets/icons.svg#icon-97df3265"></use></svg></span><div class="override-work-copy"><h2>${escapeHtml(title)}</h2><div class="override-reference"><span>${escapeHtml(overrideProviderLabel(rule.source_provider))}</span><span class="override-reference-id">${escapeHtml(rule.source_provider === "title" ? rule.source_id : `#${rule.source_id}`)}</span></div></div></div>
       <span class="override-route-arrow" aria-hidden="true">→</span>
       <div class="override-destination"><span class="override-eyebrow">${escapeHtml(t("ov_destination"))}</span>${destinationHtml}</div>
-      <div class="override-rule-actions"><button type="button" class="btn btn-sm btn-secondary override-edit"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z"></path></svg><span>${escapeHtml(t("ov_edit"))}</span></button><button type="button" class="override-delete" aria-label="${escapeHtml(t("ov_delete") + ": " + title)}" title="${escapeHtml(t("ov_delete"))}">${Icons.trash}</button></div>
+      <div class="override-rule-actions"><button type="button" class="btn btn-sm btn-secondary override-edit"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"><use href="assets/icons.svg#icon-02c08ae4"></use></svg><span>${escapeHtml(t("ov_edit"))}</span></button><button type="button" class="override-delete" aria-label="${escapeHtml(t("ov_delete") + ": " + title)}" title="${escapeHtml(t("ov_delete"))}">${Icons.trash}</button></div>
       <div class="override-rule-details"><span class="override-mode-badge${badgeClass}">${escapeHtml(badgeText)}</span>${blocks && blocks.length > 1 ? `<span class="override-scope-tag">${escapeHtml(overrideText("ov_blocks_count", { count: blocks.length }))}</span>` : ""}${blockChipsHtml}${tags.map(tag => `<span class="override-scope-tag">${escapeHtml(tag)}</span>`).join("")}</div>`;
     card.querySelector(".override-edit").addEventListener("click", () => openOverrideEditor(rule));
     card.querySelector(".override-delete").addEventListener("click", event => deleteOverride(rule, event.currentTarget));
@@ -4455,19 +4534,19 @@ async function loadAdminUsers() {
       }
 
       const statusBadge = u.enabled
-        ? `<span class="badge badge-success" style="font-size: 0.72rem; display: inline-flex; align-items: center; gap: 0.3rem;"><svg viewBox="0 0 24 24" width="10" height="10" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg> ${t("status_authorized", "Authorized")}</span>`
-        : `<span class="badge badge-danger" style="font-size: 0.72rem; display: inline-flex; align-items: center; gap: 0.3rem;"><svg viewBox="0 0 24 24" width="10" height="10" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg> ${t("status_denied", "Access Denied")}</span>`;
+        ? `<span class="badge badge-success" style="font-size: 0.72rem; display: inline-flex; align-items: center; gap: 0.3rem;"><svg viewBox="0 0 24 24" width="10" height="10" stroke="currentColor" stroke-width="2.5" fill="none"><use href="assets/icons.svg#icon-a1f4e8b7"></use></svg> ${t("status_authorized", "Authorized")}</span>`
+        : `<span class="badge badge-danger" style="font-size: 0.72rem; display: inline-flex; align-items: center; gap: 0.3rem;"><svg viewBox="0 0 24 24" width="10" height="10" stroke="currentColor" stroke-width="2.5" fill="none"><use href="assets/icons.svg#icon-bd01a635"></use></svg> ${t("status_denied", "Access Denied")}</span>`;
 
       const providerLabel = id => escapeHtml(typeof getProviderDisplayName === "function" ? getProviderDisplayName(id) : id);
       const sources = [...new Set(u.sources || [])].map(providerLabel).join(", ");
       const trackers = Object.entries(u.trackers || {}).filter(([,active]) => active).map(([id]) => providerLabel(id === "mal" ? "myanimelist" : id)).join(", ");
       tr.innerHTML = `
-        <td style="font-weight: 600; color: #fff;">@${escapeHtml(u.username)}</td>
-        <td><span class="${u.role === 'admin' ? 'badge-tag-scrobble' : 'badge-neutral'}">${escapeHtml(u.role.toUpperCase())}</span></td>
-        <td data-label="${escapeHtml(t("nav_connections","Connections"))}">${sources || "—"}</td>
-        <td>${statusBadge}</td>
-        <td data-label="${escapeHtml(t("nav_trackers","Trackers"))}">${trackers || "—"}</td>
-        <td style="text-align: right;">${actionHtml}</td>
+        <td class="profile-user-cell" style="font-weight: 600; color: #fff;">@${escapeHtml(u.username)}</td>
+        <td class="profile-role-cell"><span class="${u.role === 'admin' ? 'badge-tag-scrobble' : 'badge-neutral'}">${escapeHtml(u.role.toUpperCase())}</span></td>
+        <td class="profile-kv-cell" data-label="${escapeHtml(t("nav_connections","Connections"))}">${sources || "—"}</td>
+        <td class="profile-status-cell">${statusBadge}</td>
+        <td class="profile-kv-cell" data-label="${escapeHtml(t("nav_trackers","Trackers"))}">${trackers || "—"}</td>
+        <td class="profile-actions-cell" style="text-align: right;">${actionHtml}</td>
       `;
       tbody.appendChild(tr);
     });
@@ -4530,10 +4609,10 @@ function showTemporaryPassword(username, password) {
   valueEl.select();
 }
 
-function copyTemporaryPassword() {
+function copyTemporaryPassword(btn) {
   const valueEl = document.getElementById("temporary-password-value");
   if (!valueEl || !valueEl.value) return;
-  copyTextToClipboard(valueEl.value, "Temporary password copied.");
+  copyTextToClipboard(valueEl.value, "Temporary password copied.", btn);
 }
 
 function closeTemporaryPasswordModal() {
@@ -4747,22 +4826,64 @@ async function createUserAPIToken() {
   }
 }
 
-function copyNewTokenValue() {
+function copyNewTokenValue(btn) {
   const input = document.getElementById("user-token-new-val");
   if (!input || !input.value) return;
-  navigator.clipboard.writeText(input.value).then(() => {
-    showToast("Token copied to clipboard", "info");
-    const btn = document.getElementById("btn-copy-new-token");
-    if (btn) {
-      const orig = btn.textContent;
-      btn.textContent = "Copied!";
-      setTimeout(() => { btn.textContent = orig; }, 2000);
+  const targetBtn = btn || document.getElementById("btn-copy-new-token");
+  copyToClipboard(input.value, targetBtn).then(
+    () => showToast("Token copied to clipboard", "info"),
+    () => {
+      input.focus();
+      input.select();
+      showToast("Copy failed; select and copy the token manually.", "warning");
     }
-  }).catch(() => {
-    input.select();
-    document.execCommand("copy");
-    showToast("Token copied to clipboard", "info");
-  });
+  );
+}
+
+async function createUserAPIPin() {
+  const button = document.getElementById("btn-create-user-pin");
+  const input = document.getElementById("user-token-name-input");
+  const alertEl = document.getElementById("user-token-alert");
+  const banner = document.getElementById("user-token-pin-banner");
+  const pinEl = document.getElementById("user-token-pin-val");
+  const expiryEl = document.getElementById("user-token-pin-expiry");
+  if (alertEl) alertEl.style.display = "none";
+  if (banner) banner.style.display = "none";
+  if (button) button.disabled = true;
+
+  const name = (input ? input.value : "").trim();
+  try {
+    const res = await fetch("/api/v1/user/tokens/pin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name })
+    });
+    const data = await parseResponse(res);
+    if (!res.ok) throw new Error(data.error || "Could not generate pairing PIN");
+
+    if (pinEl) {
+      pinEl.dataset.rawPin = data.pin || "";
+      pinEl.textContent = formatPairingPin(data.pin);
+    }
+    if (banner) banner.style.display = "block";
+    startPinCountdown("user", expiryEl, data.expires_at, data.expires_in);
+    showToast(window.DangoI18n?.t("api_pin_created_toast", "Pairing PIN generated (valid for 5 minutes)") || "Pairing PIN generated (valid for 5 minutes)", "success");
+  } catch (err) {
+    if (alertEl) {
+      alertEl.textContent = err.message;
+      alertEl.style.display = "block";
+    } else {
+      showToast(err.message, "error");
+    }
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+function copyUserPinValue(btn) {
+  const pinEl = document.getElementById("user-token-pin-val");
+  const raw = pinEl?.dataset?.rawPin || "";
+  if (raw) copyTextToClipboard(raw, window.DangoI18n?.t("api_pin_copied_toast", "Pairing PIN copied") || "Pairing PIN copied", btn);
 }
 
 async function revokeUserAPIToken(tokenHash) {
@@ -5900,12 +6021,13 @@ function copyToClipboard(text, btn) {
       textArea.style.background = "transparent";
       textArea.style.opacity = "0.01";
       textArea.style.zIndex = "-1";
-      document.body.appendChild(textArea);
+      const container = (btn && btn.closest(".modal, [role='dialog']")) || document.body;
+      container.appendChild(textArea);
       textArea.focus();
       textArea.select();
       textArea.setSelectionRange(0, text.length);
       success = document.execCommand("copy");
-      document.body.removeChild(textArea);
+      textArea.remove();
     } catch (e) {
       console.warn("execCommand fallback failed:", e);
       success = false;
@@ -6441,7 +6563,7 @@ async function fetchPlexLibraries(showToastNotice = false) {
     if (btn) {
       btn.disabled = false;
       btn.innerHTML = `
-        <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+        <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><use href="assets/icons.svg#icon-33acbf00"></use></svg>
         <span>Fetch Libraries</span>
       `;
     }
@@ -6568,7 +6690,7 @@ function cancelPlexOAuth() {
   const cancelBtn = document.getElementById("btn-plex-oauth-cancel");
   if (btn) {
     btn.disabled = false;
-    btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 10-8 10H7.5l8-10-8-10H12z"/></svg><span>Connect Plex</span>`;
+    btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><use href="assets/icons.svg#icon-2e5ae149"></use></svg><span>Connect Plex</span>`;
   }
   if (cancelBtn) cancelBtn.style.display = "none";
 }
@@ -7154,7 +7276,7 @@ async function loadPlexProfileConnections(forceRefresh = false) {
       if (p.has_plex_auth) {
         plexTokenCell = `
           <span class="badge badge-success" style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.725rem;">
-            <svg viewBox="0 0 24 24" width="10" height="10" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <svg viewBox="0 0 24 24" width="10" height="10" stroke="currentColor" stroke-width="2.5" fill="none"><use href="assets/icons.svg#icon-a1f4e8b7"></use></svg>
             <span>Linked</span>
           </span>`;
       } else {
@@ -7167,7 +7289,7 @@ async function loadPlexProfileConnections(forceRefresh = false) {
         anilistCell = `
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
             <span class="badge badge-success" style="display: inline-flex; align-items: center; gap: 0.35rem;">
-              <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.5" fill="none"><use href="assets/icons.svg#icon-a1f4e8b7"></use></svg>
               <span>@${escapeHtml(p.anilist.username || "Connected")}</span>
             </span>
             ${isMyOwnProfile || window.currentUser?.role === "admin" ? `<button type="button" class="btn btn-outline-danger btn-xs" onclick="disconnectProfileTracker('${profileName}', 'anilist')" title="Disconnect AniList for this profile">Disconnect</button>` : ""}
@@ -7188,7 +7310,7 @@ async function loadPlexProfileConnections(forceRefresh = false) {
         malCell = `
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
             <span class="badge" style="background: rgba(46, 81, 162, 0.25); color: #7aa2f7; border: 1px solid rgba(46, 81, 162, 0.45); display: inline-flex; align-items: center; gap: 0.35rem;">
-              <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.5" fill="none"><use href="assets/icons.svg#icon-a1f4e8b7"></use></svg>
               <span>@${escapeHtml(p.mal.username || "Connected")}</span>
             </span>
             ${isMyOwnProfile || window.currentUser?.role === "admin" ? `<button type="button" class="btn btn-outline-danger btn-xs" onclick="disconnectProfileTracker('${profileName}', 'mal')" title="Disconnect MyAnimeList for this profile">Disconnect</button>` : ""}
@@ -7376,15 +7498,11 @@ async function submitProfileDirectToken() {
 
 function copyProfileRedirectURL(btn) {
   const input = document.getElementById("profile-connect-redirect-url");
-  if (!input) return;
-  navigator.clipboard.writeText(input.value).then(() => {
-    const origText = btn.textContent;
-    btn.textContent = "Copied!";
-    setTimeout(() => { btn.textContent = origText; }, 1500);
-    showToast("Callback URL copied to clipboard", "info");
-  }).catch(err => {
-    showToast("Failed to copy URL: " + err, "error");
-  });
+  if (!input || !input.value) return;
+  copyToClipboard(input.value, btn).then(
+    () => showToast("Callback URL copied to clipboard", "info"),
+    () => showToast("Failed to copy URL. Please select and copy it manually.", "error")
+  );
 }
 
 async function startProfileOAuthFlow() {
@@ -7680,11 +7798,11 @@ async function loadLibraryData() {
             ${posterSrc ? `
               <img src="${escapeHtml(posterSrc)}" alt="${escapedTitle}" loading="lazy" onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='flex';">
               <div class="media-card-poster-placeholder" style="display: none;">
-                <svg viewBox="0 0 24 24" width="36" height="36" stroke="currentColor" stroke-width="1.5" fill="none"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>
+                <svg viewBox="0 0 24 24" width="36" height="36" stroke="currentColor" stroke-width="1.5" fill="none"><use href="assets/icons.svg#icon-6e671de7"></use></svg>
               </div>
             ` : `
               <div class="media-card-poster-placeholder">
-                <svg viewBox="0 0 24 24" width="36" height="36" stroke="currentColor" stroke-width="1.5" fill="none"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>
+                <svg viewBox="0 0 24 24" width="36" height="36" stroke="currentColor" stroke-width="1.5" fill="none"><use href="assets/icons.svg#icon-6e671de7"></use></svg>
               </div>
             `}
           </div>
@@ -7995,15 +8113,17 @@ async function loadDatabaseBackups() {
       const safeName = escapeHtml(b.name);
       const urlName = encodeURIComponent(b.name);
       return `
-        <tr style="border-top: 1px solid var(--border-subtle);">
-          <td style="padding: 0.65rem 0.75rem; font-family: var(--font-mono); color: var(--text-main);">${safeName}</td>
-          <td style="padding: 0.65rem 0.75rem; color: var(--text-secondary);">${escapeHtml(created)}</td>
-          <td style="padding: 0.65rem 0.75rem; color: var(--text-secondary);">${escapeHtml(contentLabel)}</td>
-          <td style="padding: 0.65rem 0.75rem; font-family: var(--font-mono); color: var(--text-secondary);">${escapeHtml(formatBackupBytes(b.size_bytes))}</td>
-          <td style="padding: 0.65rem 0.75rem; text-align: right; white-space: nowrap;">
-            <a class="btn btn-sm btn-secondary" href="/api/v1/system/backups/${urlName}/download">${escapeHtml(t("settings_backups_download", "Download"))}</a>
-            <button type="button" class="btn btn-sm btn-secondary" onclick="restoreDatabaseBackup('${safeName}')">${escapeHtml(t("settings_backups_restore", "Restore"))}</button>
-            <button type="button" class="btn btn-sm btn-danger" onclick="deleteDatabaseBackup('${safeName}')">${escapeHtml(t("settings_backups_delete", "Delete"))}</button>
+        <tr class="backup-row" style="border-top: 1px solid var(--border-subtle);">
+          <td class="backup-col-archive" style="padding: 0.65rem 0.75rem; font-family: var(--font-mono); color: var(--text-main);">${safeName}</td>
+          <td class="backup-col-meta" data-label="${escapeHtml(t("settings_backups_col_created", "Created"))}" style="padding: 0.65rem 0.75rem; color: var(--text-secondary);">${escapeHtml(created)}</td>
+          <td class="backup-col-meta" data-label="${escapeHtml(t("settings_backups_col_content", "Content"))}" style="padding: 0.65rem 0.75rem; color: var(--text-secondary);">${escapeHtml(contentLabel)}</td>
+          <td class="backup-col-meta" data-label="${escapeHtml(t("settings_backups_col_size", "Size"))}" style="padding: 0.65rem 0.75rem; font-family: var(--font-mono); color: var(--text-secondary);">${escapeHtml(formatBackupBytes(b.size_bytes))}</td>
+          <td class="backup-col-actions" style="padding: 0.65rem 0.75rem; text-align: right; white-space: nowrap;">
+            <div class="backup-actions-group">
+              <a class="btn btn-sm btn-secondary" href="/api/v1/system/backups/${urlName}/download">${escapeHtml(t("settings_backups_download", "Download"))}</a>
+              <button type="button" class="btn btn-sm btn-secondary" onclick="restoreDatabaseBackup('${safeName}')">${escapeHtml(t("settings_backups_restore", "Restore"))}</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="deleteDatabaseBackup('${safeName}')">${escapeHtml(t("settings_backups_delete", "Delete"))}</button>
+            </div>
           </td>
         </tr>`;
     }).join("");

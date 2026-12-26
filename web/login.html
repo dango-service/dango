@@ -36,11 +36,7 @@
     <!-- Authentic Dango Brand Header -->
     <header class="auth-brand">
       <div class="brand-icon">
-        <svg viewBox="0 0 800 800" width="22" height="22" class="dango-logo-svg" aria-label="Dango Logo">
-          <circle class="d1" cx="200" cy="202" r="142"/>
-          <circle class="d2" cx="355" cy="357" r="142"/>
-          <circle class="d3" cx="510" cy="513" r="142"/>
-        </svg>
+        <svg viewBox="0 0 800 800" width="22" height="22" class="dango-logo-svg" aria-label="Dango Logo"><use href="assets/icons.svg#icon-dango-logo"></use></svg>
       </div>
       <div>
         <div style="display: flex; align-items: center; gap: 0.4rem;">
@@ -59,11 +55,7 @@
 
       <!-- Alert Banner -->
       <div id="login-alert" class="alert alert-danger" style="display: none; margin-bottom: 1.15rem; font-size: 0.8125rem; padding: 0.65rem 0.85rem; align-items: center; gap: 0.5rem;" role="alert">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="12" y1="8" x2="12" y2="12"></line>
-          <line x1="12" y1="16" x2="12.01" y2="16"></line>
-        </svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;"><use href="assets/icons.svg#icon-25df46c4"></use></svg>
         <span id="login-alert-text" data-i18n="auth_invalid">Invalid username or password.</span>
       </div>
 
@@ -79,20 +71,13 @@
           <div class="password-wrapper">
             <input type="password" id="password" class="form-control" placeholder="••••••••••••" required autocomplete="current-password" style="padding-right: 2.75rem;">
             <button type="button" id="btn-toggle-pwd" class="btn-eye-toggle" onclick="togglePasswordVisibility('password', 'eye-icon')" data-i18n-title="auth_show_password" data-i18n-aria-label="auth_show_password" title="Show/hide password" aria-label="Toggle password visibility">
-              <svg id="eye-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
+              <svg id="eye-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-eye"></use></svg>
             </button>
           </div>
         </div>
 
         <button type="submit" id="btn-submit" class="btn btn-primary" style="width: 100%; min-height: 42px; font-weight: 600;">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5">
-            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-            <polyline points="10 17 15 12 10 7"></polyline>
-            <line x1="15" y1="12" x2="3" y2="12"></line>
-          </svg>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><use href="assets/icons.svg#icon-abbf142e"></use></svg>
           <span data-i18n="auth_login_action">Sign In to Dango</span>
         </button>
       </form>
@@ -122,10 +107,10 @@
       const icon = document.getElementById(iconId);
       if (input.type === "password") {
         input.type = "text";
-        icon.innerHTML = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>`;
+        icon.innerHTML = `<use href="assets/icons.svg#icon-eye-off"></use>`;
       } else {
         input.type = "password";
-        icon.innerHTML = `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"></path><circle cx="12" cy="12" r="3"></circle>`;
+        icon.innerHTML = `<use href="assets/icons.svg#icon-eye"></use>`;
       }
     }
 

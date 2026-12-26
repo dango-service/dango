@@ -16,9 +16,9 @@
     @media(prefers-reduced-motion:reduce) { #dango-startup .dango-logo-svg { animation:none; } }
   </style>
   <link rel="icon" type="image/svg+xml" href="dango.svg">
-  <link rel="stylesheet" href="style.css?v=2.3.1">
+  <link rel="stylesheet" href="style.css?v=2.3.2">
   <link rel="stylesheet" href="i18n.css">
-  <link rel="stylesheet" href="mobile.css?v=8">
+  <link rel="stylesheet" href="mobile.css?v=9">
   <meta name="dango-default-theme" content="dango-sakura">
   <script>
     // Immediate theme bootstrap to eliminate Flash of Unstyled Content (FOUC)
@@ -63,7 +63,7 @@
 </head>
 <body>
   <div id="dango-startup" role="status" aria-label="Loading Dango" aria-live="polite">
-    <svg viewBox="0 0 800 800" width="80" height="80" class="dango-logo-svg" role="img" aria-label="Dango"><circle class="d1" cx="200" cy="202" r="142"/><circle class="d2" cx="355" cy="357" r="142"/><circle class="d3" cx="510" cy="513" r="142"/></svg>
+    <svg viewBox="0 0 800 800" width="80" height="80" class="dango-logo-svg" role="img" aria-label="Dango"><use href="assets/icons.svg#icon-dango-logo"></use></svg>
     <button id="dango-startup-retry" type="button" class="btn btn-secondary" hidden onclick="location.reload()" data-i18n="btn_retry">Retry</button>
   </div>
 
@@ -73,11 +73,7 @@
     <aside class="app-sidebar">
       <div class="sidebar-brand">
         <div class="brand-icon" id="brand-icon-box">
-          <svg viewBox="0 0 800 800" width="22" height="22" class="dango-logo-svg">
-            <circle class="d1" cx="200" cy="202" r="142"/>
-            <circle class="d2" cx="355" cy="357" r="142"/>
-            <circle class="d3" cx="510" cy="513" r="142"/>
-          </svg>
+          <svg viewBox="0 0 800 800" width="22" height="22" class="dango-logo-svg"><use href="assets/icons.svg#icon-dango-logo"></use></svg>
         </div>
         <div>
           <div style="display: flex; align-items: center; gap: 0.4rem;">
@@ -94,11 +90,7 @@
           <a class="nav-link active" data-tab="library" href="#library">
             <div class="nav-link-content">
               <span class="nav-link-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                  <polyline points="2 17 12 22 22 17"></polyline>
-                  <polyline points="2 12 12 17 22 12"></polyline>
-                </svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="assets/icons.svg#icon-1260bbfc"></use></svg>
               </span>
               <span data-i18n="nav_library">Media Library</span>
             </div>
@@ -110,11 +102,7 @@
           <a class="nav-link" data-tab="timeline" href="#timeline">
             <div class="nav-link-content">
               <span class="nav-link-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <polyline points="23 4 23 10 17 10"></polyline>
-                  <polyline points="1 20 1 14 7 14"></polyline>
-                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-                </svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="assets/icons.svg#icon-33acbf00"></use></svg>
               </span>
               <span data-i18n="nav_timeline">Sync Timeline</span>
             </div>
@@ -124,10 +112,7 @@
           <a class="nav-link" data-tab="review" href="#review">
             <div class="nav-link-content">
               <span class="nav-link-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <path d="M9 11l3 3L22 4"></path>
-                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-                </svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="assets/icons.svg#icon-baaa90ed"></use></svg>
               </span>
               <span data-i18n="nav_review">Review Queue</span>
             </div>
@@ -138,11 +123,7 @@
           <a class="nav-link" data-tab="dlq" href="#dlq">
             <div class="nav-link-content">
               <span class="nav-link-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                  <line x1="12" y1="9" x2="12" y2="13"></line>
-                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                </svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="assets/icons.svg#icon-ee5f7209"></use></svg>
               </span>
               <span data-i18n="nav_dlq">Dead-Letter (DLQ)</span>
             </div>
@@ -153,17 +134,7 @@
           <a class="nav-link" data-tab="overrides" href="#overrides">
             <div class="nav-link-content">
               <span class="nav-link-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <line x1="4" y1="21" x2="4" y2="14"></line>
-                  <line x1="4" y1="10" x2="4" y2="3"></line>
-                  <line x1="12" y1="21" x2="12" y2="12"></line>
-                  <line x1="12" y1="8" x2="12" y2="3"></line>
-                  <line x1="20" y1="21" x2="20" y2="16"></line>
-                  <line x1="20" y1="12" x2="20" y2="3"></line>
-                  <line x1="1" y1="14" x2="7" y2="14"></line>
-                  <line x1="9" y1="8" x2="15" y2="8"></line>
-                  <line x1="17" y1="16" x2="23" y2="16"></line>
-                </svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="assets/icons.svg#icon-309d17b6"></use></svg>
               </span>
               <span data-i18n="nav_overrides">Overrides</span>
             </div>
@@ -173,10 +144,7 @@
           <a class="nav-link" data-tab="logs" href="#logs">
             <div class="nav-link-content">
               <span class="nav-link-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <polyline points="4 17 10 11 4 5"></polyline>
-                  <line x1="12" y1="19" x2="20" y2="19"></line>
-                </svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="assets/icons.svg#icon-701c5b3d"></use></svg>
               </span>
               <span data-i18n="nav_logs">Logs</span>
             </div>
@@ -189,10 +157,7 @@
           <a class="nav-link" data-tab="connections" href="#connections">
             <div class="nav-link-content">
               <span class="nav-link-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-                </svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="assets/icons.svg#icon-c5eff1b8"></use></svg>
               </span>
               <span data-i18n="nav_connections">Connections</span>
             </div>
@@ -202,9 +167,7 @@
           <a class="nav-link" data-tab="trackers" href="#trackers">
             <div class="nav-link-content">
               <span class="nav-link-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
-                </svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-7cee88fe"></use></svg>
               </span>
               <span data-i18n="nav_trackers">Trackers</span>
             </div>
@@ -214,13 +177,7 @@
           <a class="nav-link" data-tab="sync" href="#sync">
             <div class="nav-link-content">
               <span class="nav-link-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="16 3 21 3 21 8"></polyline>
-                  <line x1="4" y1="20" x2="21" y2="3"></line>
-                  <polyline points="21 16 21 21 16 21"></polyline>
-                  <line x1="15" y1="15" x2="21" y2="21"></line>
-                  <line x1="4" y1="4" x2="9" y2="9"></line>
-                </svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-46b1a721"></use></svg>
               </span>
               <span data-i18n="nav_sync_routing">Sync Routing</span>
             </div>
@@ -230,12 +187,7 @@
           <a class="nav-link" data-tab="profiles" href="#profiles">
             <div class="nav-link-content">
               <span class="nav-link-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="9" cy="7" r="4"></circle>
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                </svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="assets/icons.svg#icon-a135be3a"></use></svg>
               </span>
               <span data-i18n="nav_profiles">Profiles</span>
             </div>
@@ -245,10 +197,7 @@
           <a class="nav-link" data-tab="settings" href="#settings">
             <div class="nav-link-content">
               <span class="nav-link-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <circle cx="12" cy="12" r="3"></circle>
-                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                </svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="assets/icons.svg#icon-7b486ccd"></use></svg>
               </span>
               <span data-i18n="nav_settings">Settings</span>
             </div>
@@ -259,10 +208,7 @@
       <div id="drawer-user-section" class="drawer-user-section">
         <div class="drawer-user-info" onclick="openCurrentUserEditModal()" role="button" tabindex="0" title="Edit profile">
           <div class="drawer-user-avatar">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-              <circle cx="12" cy="7" r="4"></circle>
-            </svg>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-02dd9e82"></use></svg>
           </div>
           <div class="drawer-user-meta">
             <div id="drawer-user-name" class="drawer-user-name">User</div>
@@ -287,30 +233,26 @@
       <header class="app-topbar">
         <div class="topbar-left">
           <button id="btn-sidebar-toggle" class="btn-sidebar-toggle" onclick="toggleMobileSidebar()" aria-label="Toggle navigation menu" title="Navigation Menu">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="3" y1="12" x2="21" y2="12"></line>
-              <line x1="3" y1="6" x2="21" y2="6"></line>
-              <line x1="3" y1="18" x2="21" y2="18"></line>
-            </svg>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-be2b447d"></use></svg>
           </button>
           <div class="topbar-title" id="page-current-title" data-i18n="nav_library">Media Library</div>
           <span class="topbar-profile" id="topbar-profile-tag" style="cursor: pointer;" title="Edit profile" onclick="openCurrentUserEditModal()"></span>
         </div>
         <div class="topbar-actions">
           <button id="btn-reinit" class="btn btn-sm btn-reinit" onclick="triggerReinitialize()" title="Reinitialize caches and workers">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-b697fd32"></use></svg>
             <span data-i18n="btn_reinit">Reinitialize</span>
           </button>
           <button id="btn-full-scan" class="btn btn-sm btn-fullscan" onclick="triggerFullScan()" title="Trigger full library scan">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-33acbf00"></use></svg>
             <span data-i18n="btn_full_scan">Full Scan</span>
           </button>
           <button id="btn-poll-scan" class="btn btn-sm btn-pollscan" onclick="triggerPollScan()" title="Run quick poll scan">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-e8ce34d0"></use></svg>
             <span data-i18n="btn_poll_scan">Poll Scan</span>
           </button>
           <button id="btn-refresh-all" class="btn btn-sm btn-slate" onclick="refreshDashboardData()" title="Refresh view data">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><polyline points="23 20 23 14 17 14"></polyline><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path></svg>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-63d299cf"></use></svg>
             <span data-i18n="btn_refresh">Refresh</span>
           </button>
           <span class="status-pill live">
@@ -320,28 +262,24 @@
           <button id="btn-toggle-pause" class="btn btn-sm btn-secondary" data-i18n="btn_pause">Pause</button>
           <div class="topbar-overflow-wrapper">
             <button id="btn-topbar-overflow" class="btn btn-sm btn-slate btn-topbar-overflow" type="button" aria-expanded="false" aria-haspopup="true" aria-label="More actions" title="More actions" onclick="toggleTopbarOverflowMenu()">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="1.5"></circle>
-                <circle cx="12" cy="5" r="1.5"></circle>
-                <circle cx="12" cy="19" r="1.5"></circle>
-              </svg>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-d756dda7"></use></svg>
               <span data-i18n="topbar_more_actions">Actions</span>
             </button>
             <div id="topbar-overflow-menu" class="topbar-overflow-menu" hidden role="menu" aria-label="Topbar actions">
               <button type="button" class="topbar-menu-item" onclick="triggerReinitialize(); closeTopbarOverflowMenu();" role="menuitem">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-b697fd32"></use></svg>
                 <span data-i18n="btn_reinit">Reinitialize</span>
               </button>
               <button type="button" class="topbar-menu-item" onclick="triggerFullScan(); closeTopbarOverflowMenu();" role="menuitem">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-33acbf00"></use></svg>
                 <span data-i18n="btn_full_scan">Full Scan</span>
               </button>
               <button type="button" class="topbar-menu-item" onclick="triggerPollScan(); closeTopbarOverflowMenu();" role="menuitem">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-e8ce34d0"></use></svg>
                 <span data-i18n="btn_poll_scan">Poll Scan</span>
               </button>
               <button type="button" class="topbar-menu-item" onclick="refreshDashboardData(); closeTopbarOverflowMenu();" role="menuitem">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><polyline points="23 20 23 14 17 14"></polyline><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path></svg>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-63d299cf"></use></svg>
                 <span data-i18n="btn_refresh">Refresh</span>
               </button>
               <button type="button" class="topbar-menu-item" id="btn-overflow-pause" onclick="togglePauseFromOverflow(); closeTopbarOverflowMenu();" role="menuitem">
@@ -367,15 +305,15 @@
             <!-- Format/Type Selector Pills -->
             <div class="pill-group" style="display: flex; flex-wrap: wrap; max-width: 100%; gap: 0.5rem; background: var(--bg-surface); padding: 0.35rem; border-radius: var(--radius-md); border: 1px solid var(--border-default);">
               <button type="button" class="btn btn-sm btn-ghost lib-type-btn active" data-libtype="anime" onclick="switchLibraryType('anime')">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"><use href="assets/icons.svg#icon-6e671de7"></use></svg>
                 <span>Anime</span>
               </button>
               <button type="button" class="btn btn-sm btn-ghost lib-type-btn" data-libtype="show" onclick="switchLibraryType('show')">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"><use href="assets/icons.svg#icon-2f680a7a"></use></svg>
                 <span data-i18n="library_series">Series &amp; Movies</span>
               </button>
               <button type="button" class="btn btn-sm btn-ghost lib-type-btn" data-libtype="reading" onclick="switchLibraryType('reading')">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"><use href="assets/icons.svg#icon-c4641dfa"></use></svg>
                 <span data-i18n="library_reading">Reading</span>
               </button>
               <button type="button" class="btn btn-sm btn-ghost lib-type-btn" data-libtype="all" onclick="switchLibraryType('all')">
@@ -400,7 +338,7 @@
             <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
               <div style="position: relative; width: 220px;">
                 <input type="text" id="library-search-input" class="form-control form-control-sm" placeholder="Search collection..." oninput="handleLibrarySearch(this.value)" style="padding-left: 2rem;">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" style="position: absolute; left: 0.65rem; top: 50%; transform: translateY(-50%); color: var(--text-muted);"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" style="position: absolute; left: 0.65rem; top: 50%; transform: translateY(-50%); color: var(--text-muted);"><use href="assets/icons.svg#icon-8ba1eaa1"></use></svg>
               </div>
 
               <select id="library-sort-select" class="form-control form-control-sm" style="width: 170px;" onchange="handleLibrarySort(this.value)">
@@ -420,7 +358,7 @@
 
           <!-- Empty State -->
           <div id="library-empty-state" class="table-card" style="display: none; padding: 3rem 1.5rem; text-align: center;">
-            <svg viewBox="0 0 24 24" width="48" height="48" stroke="currentColor" stroke-width="1.5" fill="none" style="margin: 0 auto 1rem; color: var(--text-muted);"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>
+            <svg viewBox="0 0 24 24" width="48" height="48" stroke="currentColor" stroke-width="1.5" fill="none" style="margin: 0 auto 1rem; color: var(--text-muted);"><use href="assets/icons.svg#icon-6e671de7"></use></svg>
             <h3 style="font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem;" data-i18n="library_empty_title">No media entries found</h3>
             <p style="font-size: 0.85rem; color: var(--text-secondary); max-width: 420px; margin: 0 auto;" data-i18n="library_empty_description">No titles match your active filters or your scrobbler has not yet logged playback for this category.</p>
           </div>
@@ -446,7 +384,7 @@
               <div class="outcome-label" data-i18n="outcome_all">ALL</div>
               <div class="outcome-val" id="cnt-all">0</div>
               <div class="outcome-active-badge">
-                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5"><use href="assets/icons.svg#icon-4d45643d"></use></svg>
                 <span data-i18n="theme_active">Active</span>
               </div>
             </button>
@@ -472,13 +410,13 @@
             <div style="display: flex; align-items: center; gap: 0.5rem;">
               <span>Filtering by <strong id="filter-active-name" style="color: #f8fafc;" data-i18n="status_synced">Synced</strong></span>
               <button type="button" class="btn btn-xs btn-slate" onclick="setTimelineFilter('all', null)">
-                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-bd01a635"></use></svg>
                 <span>Clear</span>
               </button>
             </div>
             <div style="display: flex; align-items: center; gap: 0.5rem; margin-left: auto;">
               <div class="counter-badge-pins">
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="17" x2="12" y2="22"></line><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"></path></svg>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-a5ec5a40"></use></svg>
                 <span>Pins: <strong id="count-pins">0</strong></span>
               </div>
             </div>
@@ -588,7 +526,7 @@
 
           <div class="overrides-toolbar">
             <label class="overrides-search">
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><use href="assets/icons.svg#icon-6cb36b7a"></use></svg>
               <span class="ov-sr-only" data-i18n="ov_search">Search by title, provider or ID</span>
               <input id="overrides-search" type="search" data-i18n-placeholder="ov_search" placeholder="Search by title, provider or ID" oninput="renderOverrides()">
             </label>
@@ -606,7 +544,7 @@
           </div>
           <div id="overrides-list" class="overrides-list" role="list" aria-live="polite" aria-busy="false"></div>
           <div class="overrides-footnote">
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6m0-10v1"></path></svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><use href="assets/icons.svg#icon-fbe4dfd0"></use></svg>
             <span data-i18n="ov_footnote">Rules apply to future syncs. Existing tracker history stays unchanged.</span>
           </div>
         </div>
@@ -661,22 +599,16 @@
 
           <div class="settings-tabs-header">
             <button type="button" class="conn-tab-btn active" data-conntab="plex" onclick="switchConnTab('plex')">
-              <svg class="conn-tab-icon" viewBox="0 0 24 24" width="16" height="16" fill="#e5a00d">
-                <path d="M12 2l8 10-8 10H7.5l8-10-8-10H12z"/>
-              </svg>
+              <svg class="conn-tab-icon" viewBox="0 0 24 24" width="16" height="16" fill="#e5a00d"><use href="assets/icons.svg#icon-2e5ae149"></use></svg>
               <span>Plex Media Server</span>
             </button>
             <button type="button" class="conn-tab-btn" data-conntab="jellyfin" onclick="switchConnTab('jellyfin')">
-              <svg class="conn-tab-icon" viewBox="0 0 24 24" width="16" height="16" fill="#aa5cc3">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/>
-              </svg>
+              <svg class="conn-tab-icon" viewBox="0 0 24 24" width="16" height="16" fill="#aa5cc3"><use href="assets/icons.svg#icon-287adb70"></use></svg>
               <span>Jellyfin</span>
             </button>
             <button type="button" class="conn-tab-btn" data-conntab="silo" onclick="switchConnTab('silo')"><img src="/assets/silo-server.svg" class="conn-tab-icon silo-icon" width="18" height="18" alt=""><span>Silo</span></button>
             <button type="button" class="conn-tab-btn" data-conntab="reading" onclick="switchConnTab('reading')">
-              <svg class="conn-tab-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20"/><path d="M8 7h8M8 11h8"/>
-              </svg>
+              <svg class="conn-tab-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="assets/icons.svg#icon-3c2b637f"></use></svg>
               <span>Scrobble API</span>
             </button>
           </div>
@@ -739,14 +671,15 @@
                   <label class="form-label" for="reading-api-endpoint">Scrobble webhook endpoint</label>
                   <div style="display: flex; gap: 0.5rem;">
                     <input type="text" id="reading-api-endpoint" class="form-control" readonly value="" style="font-family: var(--font-mono); font-size: 0.8rem;">
-                    <button type="button" class="btn btn-secondary" onclick="copyReadingAPIEndpoint()">Copy URL</button>
+                    <button type="button" class="btn btn-secondary" onclick="copyReadingAPIEndpoint(this)">Copy URL</button>
                   </div>
                   <span class="form-hint">POST JSON with <code>title</code>, <code>media_type</code>, progress fields (<code>episode</code>/<code>season</code> or <code>chapter</code>/<code>volume</code>), and optional <code>identifiers</code>.</span>
                 </div>
 
                 <div id="reading-api-token-alert" class="alert alert-danger" style="display: none; font-size: 0.775rem; padding: 0.5rem 0.75rem; margin: 0.75rem 0;"></div>
-                <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 1rem;">
-                  <input type="text" id="reading-api-token-name" class="form-control" placeholder="Key label (e.g. KOReader, Stremio, Custom script)" maxlength="80">
+                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 1rem;">
+                  <input type="text" id="reading-api-token-name" class="form-control" placeholder="Key label (e.g. KOReader, Stremio, Custom script)" maxlength="80" style="flex: 1 1 200px;">
+                  <button type="button" id="btn-create-reading-api-pin" class="btn btn-secondary" onclick="createReadingAPIPin()" style="white-space: nowrap;" data-i18n="api_pin_generate">Pair with PIN</button>
                   <button type="button" id="btn-create-reading-api-token" class="btn btn-primary" onclick="createReadingAPIToken()" style="white-space: nowrap;">Generate API key</button>
                 </div>
                 <div id="reading-api-token-created" style="display: none; background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); border-radius: var(--radius-sm); padding: 0.75rem; margin-top: 0.75rem;" aria-live="polite">
@@ -754,7 +687,18 @@
                   <div style="font-size: 0.725rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Dango shows the full key only once. Store it in your client or script's private integration settings.</div>
                   <div style="display: flex; gap: 0.5rem; align-items: center;">
                     <input type="text" id="reading-api-token-value" class="form-control" readonly autocomplete="off" style="font-family: var(--font-mono); font-size: 0.775rem; background: var(--bg-app);">
-                    <button type="button" class="btn btn-sm btn-secondary" onclick="copyReadingAPIKey()">Copy key</button>
+                    <button type="button" class="btn btn-sm btn-secondary" onclick="copyReadingAPIKey(this)">Copy key</button>
+                  </div>
+                </div>
+                <div id="reading-api-pin-created" style="display: none; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: var(--radius-sm); padding: 0.75rem; margin-top: 0.75rem;" aria-live="polite">
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                    <div style="font-size: 0.8rem; font-weight: 600; color: #38bdf8;" data-i18n="api_pin_ready_title">Pairing PIN Ready</div>
+                    <span id="reading-api-pin-expiry" style="font-size: 0.725rem; color: var(--text-secondary); font-family: var(--font-mono);"></span>
+                  </div>
+                  <div style="font-size: 0.725rem; color: var(--text-secondary); margin-bottom: 0.6rem;" data-i18n="api_pin_ready_desc">Enter your Dango URL and this 6-digit PIN in Kodango (Tools -> Kodango -> Pair with PIN). Single use.</div>
+                  <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                    <code id="reading-api-pin-value" data-raw-pin="" style="font-family: var(--font-mono); font-size: 1.5rem; font-weight: 700; letter-spacing: 0.18em; color: #fff; background: var(--bg-app); border: 1px solid var(--border-default); border-radius: var(--radius-sm); padding: 0.35rem 0.85rem;">------</code>
+                    <button type="button" class="btn btn-sm btn-secondary" onclick="copyReadingAPIPin(this)" data-i18n="btn_copy">Copy</button>
                   </div>
                 </div>
               </div>
@@ -798,7 +742,7 @@
                     <td class="kv-val">
                       <a href="#sync" onclick="switchTab('sync')" style="color: var(--color-primary); font-size: 0.8125rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;">
                         <span>Configured in Sync Routing</span>
-                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-efc5bc82"></use></svg>
                       </a>
                     </td>
                   </tr>
@@ -839,9 +783,7 @@
               <div class="plex-oauth-card">
                 <div class="plex-oauth-info">
                   <div class="plex-logo-wrap">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="#e5a00d">
-                      <path d="M12 2l8 10-8 10H7.5l8-10-8-10H12z"/>
-                    </svg>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="#e5a00d"><use href="assets/icons.svg#icon-2e5ae149"></use></svg>
                   </div>
                   <div>
                     <div class="plex-oauth-title">Plex Account Authentication</div>
@@ -850,9 +792,7 @@
                 </div>
                 <div style="display: flex; gap: 0.5rem; align-items: center;">
                   <button type="button" id="btn-plex-oauth" class="btn btn-plex" onclick="startPlexOAuth()">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M12 2l8 10-8 10H7.5l8-10-8-10H12z"/>
-                    </svg>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><use href="assets/icons.svg#icon-2e5ae149"></use></svg>
                     <span>Connect Plex</span>
                   </button>
                   <button type="button" id="btn-plex-oauth-cancel" class="btn btn-secondary" style="display: none;" onclick="cancelPlexOAuth()" data-i18n="btn_cancel">Cancel</button>
@@ -865,7 +805,7 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
                       <label class="form-label" for="plex-url" style="margin-bottom: 0;">Plex Server URL</label>
                       <button type="button" class="btn btn-sm btn-secondary" onclick="fetchPlexServers(true)" title="Discover server URLs from Plex.tv">
-                        <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                        <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><use href="assets/icons.svg#icon-33acbf00"></use></svg>
                         <span>Discover</span>
                       </button>
                     </div>
@@ -883,10 +823,7 @@
                     <div class="password-wrapper">
                       <input type="password" id="plex-token" class="form-control" placeholder="••••••••••••••••••••" required style="padding-right: 2.4rem;">
                       <button type="button" onclick="togglePasswordVisibility('plex-token', 'eye-icon-plex')" class="btn-eye-toggle" title="Show/hide token">
-                        <svg id="eye-icon-plex" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
-                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"></path>
-                          <circle cx="12" cy="12" r="3"></circle>
-                        </svg>
+                        <svg id="eye-icon-plex" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-eye"></use></svg>
                       </button>
                     </div>
                     <span class="form-hint">Automatically filled when signing in with Plex or enter manually</span>
@@ -971,28 +908,19 @@
 
           <div class="settings-tabs-header">
             <button type="button" class="tracker-tab-btn active" data-trackertab="anilist" onclick="switchTrackerTab('anilist')">
-              <svg class="tracker-icon anilist-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                <path d="M24 17.53v2.421c0 .71-.391 1.101-1.1 1.101h-5l-.057-.165L11.84 3.736c.106-.502.46-.788 1.053-.788h2.422c.71 0 1.1.391 1.1 1.1v12.38H22.9c.71 0 1.1.392 1.1 1.101zM11.034 2.947l6.337 18.104h-4.918l-1.052-3.131H6.019l-1.077 3.131H0L6.361 2.948h4.673zm-.66 10.96-1.69-5.014-1.541 5.015h3.23z"/>
-              </svg>
+              <svg class="tracker-icon anilist-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="assets/icons.svg#icon-5fa9b1cd"></use></svg>
               <span>AniList</span>
             </button>
             <button type="button" class="tracker-tab-btn" data-trackertab="mal" onclick="switchTrackerTab('mal')">
-              <svg class="tracker-icon mal-icon" viewBox="0 0 1024 1024" width="16" height="16">
-                <circle cx="512" cy="512" r="512" class="tracker-icon-bg" fill="currentColor" fill-opacity="0.22"/>
-                <path d="M432.49 410.61V590.3l-44.86-.06V479l-43.31 51.29-42.43-52.44-.43 112.75H256V410.65h47l39.79 54.29 43-54.31zm184.06 44.14.53 135.15h-50.45l-.17-61.25h-59.73c1.49 10.65 4.48 27 8.9 38 3.31 8.13 6.36 16 12.44 24.06l-36.37 24c-7.45-13.57-13.27-28.52-18.73-44.42a198.31 198.31 0 0 1-10.82-46.49c-1.81-16-2.07-31.38 2.28-47.19a83.37 83.37 0 0 1 24.77-39.81c6.68-6.25 16-10.67 23.47-14.66s15.85-5.63 23.62-7.66a158 158 0 0 1 25.41-3.9c8.49-.73 23.62-1.41 51-.6l11.63 37.31h-58.78c-12.65.17-18.73 0-28.61 4.46a47.7 47.7 0 0 0-27.26 41l56.81.7.81-38.61h49.26zM701.72 410v141.35L768 552l-9.17 37.87H656.28V409.33z" class="tracker-icon-fg" fill="currentColor"/>
-              </svg>
+              <svg class="tracker-icon mal-icon" viewBox="0 0 1024 1024" width="16" height="16"><use href="assets/icons.svg#icon-04e843b4"></use></svg>
               <span>MyAnimeList</span>
             </button>
             <button type="button" class="tracker-tab-btn" data-trackertab="simkl" onclick="switchTrackerTab('simkl')">
-              <svg class="tracker-icon simkl-icon" viewBox="0 0 1536 1536" width="16" height="16" fill="#00d084">
-                <path d="M205.832 970.284c0 35.322 1.82 65.9 5.433 91.774 6.709 53.176 28.198 94.359 64.507 123.51 33.579 27.302 88.907 45.656 165.984 55.065 63.178 7.983 165.983 11.993 308.45 11.993 234.287 0 377.455-7.982 429.428-23.947 52.859-15.964 90.936-45.77 114.232-89.46 23.295-44.153 34.944-113.446 34.944-207.843 0-84.525-11.907-145.798-35.645-183.858-15.702-25.836-36.64-45.772-62.885-59.885-26.244-14.074-61.52-24.64-105.9-31.697-43.937-7.018-145.452-12.917-304.58-17.622-175.752-5.63-274.576-11.49-296.545-17.584-26.024-7.519-39-28.188-39-62.006 0-35.205 12.312-57.03 36.972-65.514 21.97-7.018 92.115-10.566 210.476-10.566 119.65 0 194.955 1.427 225.92 4.203 34.942 3.317 55.584 18.04 61.85 44.26 2.25 8.908 3.835 24.833 4.72 47.777h271c.368-22.442.589-38.83.589-49.127 0-95.475-21.527-161.676-64.58-198.657-31.847-26.683-83.858-45.386-156.032-56.183-54.7-7.944-148.4-11.915-281.099-11.915-204.024 0-333.149 4.704-387.407 14.075-60.082 10.797-104.942 33.047-134.505 66.748-39.477 44.538-59.198 121.158-59.198 229.823 0 51.555 4.017 93.278 12.09 125.129 14.338 57.649 44.822 98.407 91.451 122.276 36.309 18.741 98.861 29.538 187.622 32.353 34.058.926 108.444 4.204 223.228 9.833 111.172 5.63 184.23 8.445 219.212 8.445 50.645.926 82.678 8.213 96.168 21.787 9.843 9.832 14.783 26.915 14.783 51.286 0 35.63-7.852 58.612-23.518 68.908-11.206 7.018-34.502 11.953-69.887 14.73-18.837.963-87.84 1.658-207.011 2.12-86.954-.462-138.265-.924-153.93-1.387-31.369-.926-53.338-2.584-65.871-4.936-12.532-2.314-23.738-6.44-33.58-12.996-18.835-13.573-28.014-44.036-27.571-91.389H205.832v50.824-.347z"/>
-              </svg>
+              <svg class="tracker-icon simkl-icon" viewBox="0 0 1536 1536" width="16" height="16" fill="#00d084"><use href="assets/icons.svg#icon-a48aa0fb"></use></svg>
               <span>Simkl</span>
             </button>
             <button type="button" class="tracker-tab-btn" data-trackertab="trakt" onclick="switchTrackerTab('trakt')">
-              <svg class="tracker-icon trakt-icon" viewBox="0 0 32 32" width="16" height="16" fill="#ed1c24">
-                <path d="M16 32c-8.817 0-16-7.183-16-16s7.183-16 16-16c8.817 0 16 7.183 16 16s-7.183 16-16 16zM16 1.615c-7.932 0-14.385 6.453-14.385 14.385s6.453 14.385 14.385 14.385c7.932 0 14.385-6.453 14.385-14.385s-6.453-14.385-14.385-14.385zM6.521 24.708c2.339 2.557 5.724 4.152 9.479 4.152 1.917 0 3.735-0.417 5.369-1.167l-8.932-8.907zM25.573 24.62c2.052-2.281 3.307-5.323 3.307-8.625 0-5.177-3.047-9.62-7.421-11.677l-8.12 8.099 12.219 12.204zM12.401 13.38l-6.765 6.74-0.907-0.907 15.421-15.416c-1.301-0.437-2.692-0.677-4.151-0.677-7.115-0.005-12.885 5.765-12.885 12.88 0 2.896 0.953 5.573 2.588 7.735l6.74-6.74 0.479 0.437 9.663 9.661c0.197-0.109 0.38-0.219 0.556-0.353l-10.703-10.672-6.468 6.473-0.907-0.905 7.38-7.381 0.479 0.443 11.281 11.251c0.177-0.136 0.339-0.292 0.5-0.421l-12.181-12.157-0.109 0.021zM16.464 14.749l-0.901-0.9 6.38-6.385 0.907 0.916-6.385 6.38zM22.521 5.979l-7.36 7.36-0.907-0.907 7.36-7.359 0.907 0.911z"/>
-              </svg>
+              <svg class="tracker-icon trakt-icon" viewBox="0 0 32 32" width="16" height="16" fill="#ed1c24"><use href="assets/icons.svg#icon-c5140fb6"></use></svg>
               <span>Trakt</span>
             </button>
           </div>
@@ -1069,9 +997,7 @@
 
               <div class="conn-empty-prompt">
                 <div class="conn-empty-prompt-icon">
-                  <svg viewBox="0 0 24 24" width="24" height="24" fill="var(--tracker-anilist-color, #02a9ff)">
-                    <path d="M24 17.53v2.421c0 .71-.391 1.101-1.1 1.101h-5l-.057-.165L11.84 3.736c.106-.502.46-.788 1.053-.788h2.422c.71 0 1.1.391 1.1 1.1v12.38H22.9c.71 0 1.1.392 1.1 1.101zM11.034 2.947l6.337 18.104h-4.918l-1.052-3.131H6.019l-1.077 3.131H0L6.361 2.948h4.673zm-.66 10.96-1.69-5.014-1.541 5.015h3.23z"/>
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="var(--tracker-anilist-color, #02a9ff)"><use href="assets/icons.svg#icon-5fa9b1cd"></use></svg>
                 </div>
                 <h3 style="font-size: 1rem; color: #fff; margin-bottom: 0.5rem;">Authorize dango</h3>
                 <p style="font-size: 0.825rem; color: var(--text-secondary); max-width: 440px; margin: 0 auto 1.25rem;">
@@ -1160,10 +1086,7 @@
 
               <div class="conn-empty-prompt">
                 <div class="conn-empty-prompt-icon">
-                  <svg viewBox="0 0 1024 1024" width="26" height="26">
-                    <circle cx="512" cy="512" r="512" fill="#2e51a2"/>
-                    <path d="M432.49 410.61V590.3l-44.86-.06V479l-43.31 51.29-42.43-52.44-.43 112.75H256V410.65h47l39.79 54.29 43-54.31zm184.06 44.14.53 135.15h-50.45l-.17-61.25h-59.73c1.49 10.65 4.48 27 8.9 38 3.31 8.13 6.36 16 12.44 24.06l-36.37 24c-7.45-13.57-13.27-28.52-18.73-44.42a198.31 198.31 0 0 1-10.82-46.49c-1.81-16-2.07-31.38 2.28-47.19a83.37 83.37 0 0 1 24.77-39.81c6.68-6.25 16-10.67 23.47-14.66s15.85-5.63 23.62-7.66a158 158 0 0 1 25.41-3.9c8.49-.73 23.62-1.41 51-.6l11.63 37.31h-58.78c-12.65.17-18.73 0-28.61 4.46a47.7 47.7 0 0 0-27.26 41l56.81.7.81-38.61h49.26zM701.72 410v141.35L768 552l-9.17 37.87H656.28V409.33z" fill="#fff"/>
-                  </svg>
+                  <svg viewBox="0 0 1024 1024" width="26" height="26"><use href="assets/icons.svg#icon-d1dac012"></use></svg>
                 </div>
                 <h3 style="font-size: 1rem; color: #fff; margin-bottom: 0.5rem;">Authorize dango</h3>
                 <p style="font-size: 0.825rem; color: var(--text-secondary); max-width: 440px; margin: 0 auto 1.25rem;">
@@ -1362,7 +1285,7 @@
               <div class="sync-routing-section-header">
                 <h2 data-i18n="routing_video">TV &amp; Movies</h2>
                 <button type="button" id="btn-refresh-routing" class="btn btn-sm btn-secondary" onclick="loadSyncRouting(true)" title="Refresh libraries">
-                  <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                  <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><use href="assets/icons.svg#icon-33acbf00"></use></svg>
                   <span data-i18n="routing_refresh">Refresh Libraries</span>
                 </button>
               </div>
@@ -1402,7 +1325,7 @@
                 <p style="font-size: 0.85rem; color: var(--text-secondary);" data-i18n="users_card_desc">Authorize or revoke platform access, link server profiles, and monitor tracker sync status.</p>
               </div>
               <button type="button" class="btn btn-secondary btn-sm" onclick="loadAdminUsers()">
-                <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><use href="assets/icons.svg#icon-33acbf00"></use></svg>
                 <span data-i18n="btn_refresh">Refresh</span>
               </button>
             </div>
@@ -1464,60 +1387,32 @@
           <!-- Settings Sub-tabs Navigation -->
           <div class="settings-tabs-header">
             <button type="button" class="settings-tab-btn active" data-subtab="sync-rules" onclick="switchSettingsTab('sync-rules')">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="4" y1="21" x2="4" y2="14"></line>
-                <line x1="4" y1="10" x2="4" y2="3"></line>
-                <line x1="12" y1="21" x2="12" y2="12"></line>
-                <line x1="12" y1="8" x2="12" y2="3"></line>
-                <line x1="20" y1="21" x2="20" y2="16"></line>
-                <line x1="20" y1="12" x2="20" y2="3"></line>
-                <line x1="1" y1="14" x2="7" y2="14"></line>
-                <line x1="9" y1="8" x2="15" y2="8"></line>
-                <line x1="17" y1="16" x2="23" y2="16"></line>
-              </svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-309d17b6"></use></svg>
               <span data-i18n="settings_subtab_rules">Sync Rules</span>
             </button>
             <button type="button" class="settings-tab-btn" data-subtab="triggers" onclick="switchSettingsTab('triggers')">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-              </svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-2c950c65"></use></svg>
               <span data-i18n="settings_subtab_triggers">Triggers & Scanning</span>
             </button>
             <button type="button" class="settings-tab-btn" data-subtab="matching" onclick="switchSettingsTab('matching')">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-8ba1eaa1"></use></svg>
               <span data-i18n="settings_subtab_matching">Series & Anime Matching</span>
             </button>
             <button type="button" class="settings-tab-btn" data-subtab="reading-matching" onclick="switchSettingsTab('reading-matching')">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3h7a3 3 0 0 1 3 3v15H7a3 3 0 0 0-3 0V3z"></path><path d="M14 6h6v15a3 3 0 0 0-3 0h-3"></path></svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-89c7e084"></use></svg>
               <span data-i18n="settings_subtab_reading_matching">Reading &amp; Comics</span>
             </button>
             <button type="button" class="settings-tab-btn" data-subtab="system" onclick="switchSettingsTab('system')">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-              </svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-ea275277"></use></svg>
               <span data-i18n="settings_subtab_system">System & Security</span>
             </button>
 
             <button type="button" class="settings-tab-btn" data-subtab="theme" onclick="switchSettingsTab('theme')">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"></circle>
-                <path d="M12 2a4.5 4.5 0 0 0 0 9 4.5 4.5 0 0 1 0 9 10 10 0 0 0 0-18z"></path>
-                <circle cx="7.5" cy="10.5" r="1" fill="currentColor"></circle>
-                <circle cx="12" cy="7.5" r="1" fill="currentColor"></circle>
-                <circle cx="16.5" cy="10.5" r="1" fill="currentColor"></circle>
-              </svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-eb8116f3"></use></svg>
               <span data-i18n="settings_subtab_appearance">Appearance & Theme</span>
             </button>
             <button type="button" class="settings-tab-btn" data-subtab="about" onclick="switchSettingsTab('about')">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="16" x2="12" y2="12"></line>
-                <line x1="12" y1="8" x2="12.01" y2="8"></line>
-              </svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-5856c256"></use></svg>
               <span data-i18n="settings_subtab_about">About</span>
             </button>
           </div>
@@ -1628,7 +1523,7 @@
 
               <!-- Plex Connection Warning Banner -->
               <div id="triggers-plex-warning" class="alert-box alert-warning" style="display: none; margin-bottom: 1.25rem; padding: 0.85rem 1rem; border-radius: var(--radius-md); background: rgba(234, 179, 8, 0.1); border: 1px solid rgba(234, 179, 8, 0.25); color: #facc15; font-size: 0.825rem; align-items: center; gap: 0.6rem;">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;"><use href="assets/icons.svg#icon-ee5f7209"></use></svg>
                 <span><strong>Media server connection required:</strong> Background polling and periodic scans require Plex or Jellyfin. Connect your server in <a href="#connections" onclick="switchTab('connections')" style="color: #facc15; text-decoration: underline; font-weight: 600;">Connections</a>.</span>
               </div>
 
@@ -1850,7 +1745,7 @@
                 </div>
 
                 <button type="button" class="btn btn-sm btn-secondary" onclick="triggerRebuildMappings('anime')">
-                  <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                  <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><use href="assets/icons.svg#icon-33acbf00"></use></svg>
                   <span>Rebuild &amp; Download Anime Mappings</span>
                 </button>
               </div>
@@ -2065,8 +1960,8 @@
 
                 <div id="backup-restart-banner" style="display: none; margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 6px; background: var(--badge-amber-bg); border: 1px solid var(--badge-amber-border); color: var(--badge-amber-text); font-size: 0.825rem;"></div>
 
-                <div style="overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: 6px;">
-                  <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem;">
+                <div class="backups-table-wrap" style="overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: 6px;">
+                  <table class="backups-table" style="width: 100%; border-collapse: collapse; font-size: 0.82rem;">
                     <thead>
                       <tr style="background: var(--table-th-bg); color: var(--text-muted); text-align: left;">
                         <th style="padding: 0.6rem 0.75rem;" data-i18n="settings_backups_col_archive">Archive</th>
@@ -2090,7 +1985,7 @@
                 </p>
                 <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
                   <button type="button" class="btn btn-secondary" onclick="exportConfigYAML()" style="display: inline-flex; align-items: center; gap: 0.5rem;">
-                    <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><use href="assets/icons.svg#icon-b2fd6d7d"></use></svg>
                     <span data-i18n="settings_export">Export saved settings</span>
                   </button>
 
@@ -2415,7 +2310,7 @@
           <h2 id="override-editor-title" data-i18n="ov_new_title">New mapping rule</h2>
           <p id="override-editor-description" data-i18n="ov_editor_description">Choose the library identity and the tracker entry it should match.</p>
         </div>
-        <button type="button" class="override-close" onclick="closeOverrideEditor()"><span class="ov-sr-only" data-i18n="ov_close">Close</span><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.7" fill="none"><path d="m6 6 12 12M6 18 18 6"></path></svg></button>
+        <button type="button" class="override-close" onclick="closeOverrideEditor()"><span class="ov-sr-only" data-i18n="ov_close">Close</span><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.7" fill="none"><use href="assets/icons.svg#icon-d97b59e5"></use></svg></button>
       </div>
       <form id="form-add-override" onsubmit="submitAddOverride(event)">
         <div class="override-editor-body">
@@ -2514,7 +2409,7 @@
           <h2 id="override-json-title" data-i18n="ov_json_title">Import / Export JSON Mappings</h2>
           <p data-i18n="ov_json_desc">Paste an AniBridge v3 mapping snippet (supports skip rules and ratios) or export your personal rules.</p>
         </div>
-        <button type="button" class="override-close" onclick="closeOverrideJsonModal()"><span class="ov-sr-only" data-i18n="ov_close">Close</span><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.7" fill="none"><path d="m6 6 12 12M6 18 18 6"></path></svg></button>
+        <button type="button" class="override-close" onclick="closeOverrideJsonModal()"><span class="ov-sr-only" data-i18n="ov_close">Close</span><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.7" fill="none"><use href="assets/icons.svg#icon-d97b59e5"></use></svg></button>
       </div>
       <div class="override-editor-body">
         <div id="override-json-error" class="override-form-error" role="alert" hidden></div>
@@ -2549,7 +2444,7 @@
           <h2 id="override-cache-title" data-i18n="ov_cache_title">Automatic Match Cache</h2>
           <p data-i18n="ov_cache_desc">Cached catalog IDs learned from automatic title matching. Personal Overrides and Community Mappings always take priority over this cache.</p>
         </div>
-        <button type="button" class="override-close" onclick="closeOverrideCacheModal()"><span class="ov-sr-only" data-i18n="ov_close">Close</span><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.7" fill="none"><path d="m6 6 12 12M6 18 18 6"></path></svg></button>
+        <button type="button" class="override-close" onclick="closeOverrideCacheModal()"><span class="ov-sr-only" data-i18n="ov_close">Close</span><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.7" fill="none"><use href="assets/icons.svg#icon-d97b59e5"></use></svg></button>
       </div>
       <div class="override-editor-body">
         <div id="ov-cache-list" class="ov-cache-list"></div>
@@ -2563,25 +2458,27 @@
 
   <!-- Modal: Mandatory Temporary Password Change -->
   <div id="modal-force-change-password" class="modal-backdrop" style="display: none; z-index: 9999;">
-    <div class="modal-dialog" style="max-width: 440px;">
-      <div style="margin-bottom: 1.25rem;">
-        <h2 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 0.35rem;">Action Required: Set New Password</h2>
-        <p style="font-size: 0.825rem; color: var(--text-secondary); line-height: 1.45;">
-          Choose a personal password for this account to continue.
-        </p>
+    <div class="modal-dialog modal-padded" style="max-width: 440px;">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Action Required: Set New Password</h2>
+          <p class="modal-subtitle">Choose a personal password for this account to continue.</p>
+        </div>
       </div>
-      <div id="force-pwd-alert" class="alert alert-danger" style="display: none; font-size: 0.8rem; padding: 0.6rem 0.85rem; margin-bottom: 1rem; border-radius: var(--radius-sm); background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #f87171;"></div>
-      <form id="form-force-change-password" onsubmit="submitForcePasswordChange(event)">
-        <div class="form-group" style="margin-bottom: 1rem;">
-          <label class="form-label" for="force-new-pass" data-i18n="settings_new_password">New Password</label>
-          <input type="password" id="force-new-pass" class="form-control" placeholder="Minimum 8 characters" required minlength="8" autocomplete="new-password">
+      <form id="form-force-change-password" onsubmit="submitForcePasswordChange(event)" style="display: flex; flex-direction: column; min-height: 0;">
+        <div class="modal-body" style="padding: 1.25rem;">
+          <div id="force-pwd-alert" class="alert alert-danger" style="display: none; font-size: 0.8rem; padding: 0.6rem 0.85rem; margin-bottom: 1rem; border-radius: var(--radius-sm); background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #f87171;"></div>
+          <div class="form-group" style="margin-bottom: 1rem;">
+            <label class="form-label" for="force-new-pass" data-i18n="settings_new_password">New Password</label>
+            <input type="password" id="force-new-pass" class="form-control" placeholder="Minimum 8 characters" required minlength="8" autocomplete="new-password">
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="force-confirm-pass">Confirm New Password</label>
+            <input type="password" id="force-confirm-pass" class="form-control" placeholder="Repeat new password" required minlength="8" autocomplete="new-password">
+          </div>
         </div>
-        <div class="form-group" style="margin-bottom: 1.25rem;">
-          <label class="form-label" for="force-confirm-pass">Confirm New Password</label>
-          <input type="password" id="force-confirm-pass" class="form-control" placeholder="Repeat new password" required minlength="8" autocomplete="new-password">
-        </div>
-        <div style="display: flex; justify-content: flex-end;">
-          <button type="submit" id="btn-force-pwd-submit" class="btn btn-primary" style="width: 100%; padding: 0.65rem;">Save Password & Continue</button>
+        <div class="modal-footer" style="display: flex; justify-content: flex-end; padding: 1rem 1.25rem; border-top: 1px solid var(--border-default);">
+          <button type="submit" id="btn-force-pwd-submit" class="btn btn-primary" style="width: 100%; padding: 0.65rem;">Save Password &amp; Continue</button>
         </div>
       </form>
     </div>
@@ -2589,14 +2486,15 @@
 
   <!-- Modal: Edit Profile -->
   <div id="modal-edit-profile" class="modal-backdrop" style="display: none; z-index: 9998;" onclick="if(event.target===this) closeEditProfileModal()">
-    <div class="modal-dialog" style="max-width: 500px;">
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem;">
+    <div class="modal-dialog modal-padded" style="max-width: 500px;">
+      <div class="modal-header" style="align-items: flex-start; gap: 1rem;">
         <div>
-          <h2 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 0.25rem;">Edit Account Profile</h2>
-          <div style="font-size: 0.8rem; color: var(--text-secondary);">Update your Dango account details</div>
+          <h2 class="modal-title">Edit Account Profile</h2>
+          <div class="modal-subtitle">Update your Dango account details</div>
         </div>
-        <button class="btn btn-sm btn-secondary" onclick="closeEditProfileModal()" title="Close">&times;</button>
+        <button type="button" class="modal-close-btn" onclick="closeEditProfileModal()" title="Close" aria-label="Close">&times;</button>
       </div>
+      <div class="modal-body" style="padding: 1.25rem;">
       <div id="edit-profile-alert" class="alert alert-danger" style="display: none; font-size: 0.8rem; padding: 0.6rem 0.85rem; margin-bottom: 1rem; border-radius: var(--radius-sm); background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #f87171;"></div>
       <form id="form-edit-profile" onsubmit="submitEditProfile(event)">
         <input type="hidden" id="edit-profile-original-id" value="">
@@ -2605,7 +2503,7 @@
           <input type="text" id="edit-profile-username" class="form-control" placeholder="e.g. alex" required minlength="2">
           <div style="font-size: 0.725rem; color: var(--text-muted); margin-top: 0.35rem;">Used for login and timeline badges.</div>
         </div>
-        <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-bottom: 1.25rem;">
+        <div class="profile-form-actions" style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-bottom: 1.25rem;">
           <button type="button" class="btn btn-secondary" onclick="closeEditProfileModal()" data-i18n="btn_cancel">Cancel</button>
           <button type="submit" id="btn-edit-profile-submit" class="btn btn-primary" data-i18n="btn_save">Save Changes</button>
         </div>
@@ -2643,16 +2541,30 @@
           <div style="font-size: 0.725rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Copy this token now. It will not be shown again.</div>
           <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem;">
             <input type="text" id="user-token-new-val" class="form-control" readonly style="font-family: var(--font-mono); font-size: 0.775rem; background: var(--bg-app); cursor: text;">
-            <button type="button" id="btn-copy-new-token" class="btn btn-xs btn-primary" onclick="copyNewTokenValue()" data-i18n="btn_copy">Copy</button>
+            <button type="button" id="btn-copy-new-token" class="btn btn-xs btn-primary" onclick="copyNewTokenValue(this)" data-i18n="btn_copy">Copy</button>
           </div>
           <div style="font-size: 0.725rem; color: var(--text-muted);">
             Endpoint: <code id="user-token-endpoint-url" style="color: var(--accent-cyan); font-family: var(--font-mono);">/api/v1/scrobble</code>
           </div>
         </div>
 
+        <!-- Created pairing PIN banner -->
+        <div id="user-token-pin-banner" style="display: none; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: var(--radius-sm); padding: 0.75rem; margin-bottom: 1rem;" aria-live="polite">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+            <div style="font-size: 0.8rem; font-weight: 600; color: #38bdf8;" data-i18n="api_pin_ready_title">Pairing PIN Ready</div>
+            <span id="user-token-pin-expiry" style="font-size: 0.725rem; color: var(--text-secondary); font-family: var(--font-mono);"></span>
+          </div>
+          <div style="font-size: 0.725rem; color: var(--text-secondary); margin-bottom: 0.55rem;" data-i18n="api_pin_ready_desc">Enter your Dango URL and this 6-digit PIN in Kodango (Tools -> Kodango -> Pair with PIN). Single use.</div>
+          <div style="display: flex; gap: 0.65rem; align-items: center; flex-wrap: wrap;">
+            <code id="user-token-pin-val" data-raw-pin="" style="font-family: var(--font-mono); font-size: 1.35rem; font-weight: 700; letter-spacing: 0.16em; color: #fff; background: var(--bg-app); border: 1px solid var(--border-default); border-radius: var(--radius-sm); padding: 0.3rem 0.75rem;">------</code>
+            <button type="button" id="btn-copy-user-pin" class="btn btn-xs btn-secondary" onclick="copyUserPinValue(this)" data-i18n="btn_copy">Copy</button>
+          </div>
+        </div>
+
         <!-- Create token row -->
-        <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.85rem;">
-          <input type="text" id="user-token-name-input" class="form-control" placeholder="Token label (e.g. Katsu, Mihon)" style="font-size: 0.8rem; padding: 0.4rem 0.6rem;">
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.85rem;">
+          <input type="text" id="user-token-name-input" class="form-control" placeholder="Token label (e.g. Katsu, Mihon)" style="flex: 1 1 160px; font-size: 0.8rem; padding: 0.4rem 0.6rem;">
+          <button type="button" id="btn-create-user-pin" class="btn btn-sm btn-secondary" onclick="createUserAPIPin()" style="white-space: nowrap; font-size: 0.8rem; padding: 0.4rem 0.75rem;" data-i18n="api_pin_generate">Pair with PIN</button>
           <button type="button" id="btn-create-user-token" class="btn btn-sm btn-primary" onclick="createUserAPIToken()" style="white-space: nowrap; font-size: 0.8rem; padding: 0.4rem 0.85rem;">Generate</button>
         </div>
 
@@ -2660,6 +2572,7 @@
         <div id="user-tokens-list" style="display: flex; flex-direction: column; gap: 0.4rem; max-height: 180px; overflow-y: auto;">
           <!-- Populated dynamically -->
         </div>
+      </div>
       </div>
     </div>
   </div>
@@ -2670,10 +2583,7 @@
       <div class="modal-header">
         <div class="modal-title-wrap">
           <div class="modal-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="16 18 22 12 16 6"></polyline>
-              <polyline points="8 6 2 12 8 18"></polyline>
-            </svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons.svg#icon-e4a3885a"></use></svg>
           </div>
           <div>
             <h3 class="modal-title" id="modal-payload-title">Event Payload & Details</h3>
@@ -2681,28 +2591,21 @@
           </div>
         </div>
         <button class="modal-close-btn" onclick="closePayloadModal()" aria-label="Close" title="Close (Esc)">
-          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><use href="assets/icons.svg#icon-bd01a635"></use></svg>
         </button>
       </div>
       <div class="modal-body">
         <!-- Error Banner if failed -->
         <div id="modal-payload-error" class="modal-error-banner" style="display: none;">
           <div class="modal-error-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-              <line x1="12" y1="9" x2="12" y2="13"></line>
-              <line x1="12" y1="17" x2="12.01" y2="17"></line>
-            </svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons.svg#icon-ee5f7209"></use></svg>
           </div>
           <div class="modal-error-content">
             <div class="modal-error-title">Sync Failure Error</div>
             <div class="modal-error-msg" id="modal-payload-error-msg"></div>
           </div>
           <button id="modal-payload-retry-btn" class="btn btn-sm btn-primary" onclick="retryModalPayloadEvent()" style="flex-shrink: 0;">
-            <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none" style="vertical-align: middle; margin-right: 4px;"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+            <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none" style="vertical-align: middle; margin-right: 4px;"><use href="assets/icons.svg#icon-33acbf00"></use></svg>
             Retry Sync
           </button>
         </div>
@@ -2721,11 +2624,11 @@
           </div>
           <div class="modal-code-actions" style="display: flex; gap: 0.5rem; align-items: center;">
             <button type="button" class="btn btn-sm btn-secondary" id="btn-toggle-wrap-payload" onclick="toggleModalCodeWrap()" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.75rem; font-size: 0.775rem;">
-              <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><path d="M3 6h18M3 12h15a3 3 0 1 1 0 6h-4M14 15l-3 3 3 3"></path></svg>
+              <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><use href="assets/icons.svg#icon-d85f6063"></use></svg>
               <span id="btn-wrap-label">Unwrap</span>
             </button>
             <button type="button" class="btn btn-sm btn-secondary" id="btn-copy-payload" onclick="copyModalPayloadJSON(this)" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.75rem; font-size: 0.775rem;">
-              <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><use href="assets/icons.svg#icon-b6995a43"></use></svg>
               <span id="btn-copy-label">Copy JSON</span>
             </button>
           </div>
@@ -2810,7 +2713,7 @@
     <div class="modal-card" style="max-width: 500px; border: 1px solid var(--border-default);">
       <div class="modal-header">
         <h3 class="modal-title">One-Time Temporary Password</h3>
-        <button type="button" class="modal-close" onclick="closeTemporaryPasswordModal()">&times;</button>
+        <button type="button" class="modal-close-btn" onclick="closeTemporaryPasswordModal()" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body" style="padding: 1.25rem;">
         <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5; margin: 0 0 0.75rem;">
@@ -2819,7 +2722,7 @@
         <input type="text" id="temporary-password-value" class="form-control" readonly autocomplete="off" spellcheck="false" style="font-family: var(--font-mono); user-select: all;">
       </div>
       <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 0.75rem; padding: 1rem 1.25rem; border-top: 1px solid var(--border-default);">
-        <button type="button" class="btn btn-secondary" onclick="copyTemporaryPassword()">Copy Password</button>
+        <button type="button" class="btn btn-secondary" onclick="copyTemporaryPassword(this)">Copy Password</button>
         <button type="button" class="btn btn-primary" onclick="closeTemporaryPasswordModal()" data-i18n="btn_done">Done</button>
       </div>
     </div>
@@ -2845,9 +2748,9 @@
   <!-- Modal: Quick Edit Library Item -->
   <div id="modal-library-edit" class="modal-backdrop" style="display: none; z-index: 99998;" onclick="if(event.target===this) closeLibraryEditModal()">
     <div class="modal-card" style="max-width: 440px; border: 1px solid var(--border-default);">
-      <div class="modal-header" style="display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.15rem 1.25rem;">
+      <div class="modal-header" style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.05rem 1.25rem;">
         <h3 class="modal-title" id="library-edit-modal-title" style="margin: 0; font-size: 1.05rem; line-height: 1.4; word-break: break-word; flex: 1;" data-i18n="library_edit_title">Edit Library Item</h3>
-        <button type="button" class="modal-close-btn" onclick="closeLibraryEditModal()" aria-label="Close" style="background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.25rem; padding: 0.15rem 0.35rem; line-height: 1; flex-shrink: 0;">✕</button>
+        <button type="button" class="modal-close-btn" onclick="closeLibraryEditModal()" aria-label="Close" style="background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.25rem; min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; line-height: 1; flex-shrink: 0;">✕</button>
       </div>
       <div class="modal-body" style="padding: 1.25rem;">
         <input type="hidden" id="edit-lib-item-id">
@@ -2873,9 +2776,9 @@
           <div id="library-rating-scope" class="setting-desc" hidden></div>
         </div>
       </div>
-      <div class="modal-footer" style="display: flex; justify-content: space-between; gap: 0.75rem; padding: 1rem 1.25rem; border-top: 1px solid var(--border-default);">
+      <div class="modal-footer library-edit-footer" style="display: flex; justify-content: space-between; gap: 0.75rem; padding: 1rem 1.25rem; border-top: 1px solid var(--border-default);">
         <button type="button" class="btn btn-sm btn-danger" onclick="deleteCurrentLibraryItem()" data-i18n="btn_delete">Delete</button>
-        <div style="display: flex; gap: 0.5rem;">
+        <div class="library-edit-footer-primary" style="display: flex; gap: 0.5rem;">
           <button type="button" class="btn btn-sm btn-secondary" onclick="closeLibraryEditModal()" data-i18n="btn_cancel">Cancel</button>
           <button type="button" class="btn btn-sm btn-primary" onclick="submitLibraryEdit()" data-i18n="btn_save">Save Changes</button>
         </div>
@@ -2888,8 +2791,8 @@
     <div class="rp-dialog-header"><h2 id="rating-choice-title" data-i18n="rp_title">Rating choices</h2><button class="btn btn-secondary" type="button" data-rp-action="close" data-i18n="rp_close">Close</button></div>
     <div id="rating-choice-body"></div>
   </dialog>
-  <script src="app.js?v=2.5.12"></script>
+  <script src="app.js?v=2.5.13"></script>
   <script src="rating_policies.js"></script>
-  <script src="mobile.js?v=7"></script>
+  <script src="mobile.js?v=8"></script>
 </body>
 </html>

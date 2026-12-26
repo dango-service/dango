@@ -317,6 +317,8 @@ func (s *Server) handleBackupCreate(w http.ResponseWriter, r *http.Request) {
 	if !s.requireBackupAdmin(w, r) {
 		return
 	}
+	s.backupMu.Lock()
+	defer s.backupMu.Unlock()
 	var req struct {
 		IncludeCaches bool `json:"include_caches"`
 	}
@@ -373,6 +375,12 @@ func (s *Server) handleBackupDelete(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleBackupRestore(w http.ResponseWriter, r *http.Request) {
 	if !s.requireBackupAdmin(w, r) {
+		return
+	}
+	s.backupMu.Lock()
+	defer s.backupMu.Unlock()
+	if s.restorePending.Load() {
+		writeError(w, http.StatusConflict, "A database restore is already pending restart")
 		return
 	}
 	var archivePath string
@@ -442,30 +450,130 @@ func (s *Server) handleBackupRestore(w http.ResponseWriter, r *http.Request) {
 		"catalog_cache.db": s.cacheDBPath("catalog_cache.db"),
 	}
 
+	type swapPlan struct {
+		name       string
+		dst        string
+		tmp        string
+		origBackup string
+		hadOrig    bool
+		swapped    bool
+	}
+	staged := make([]swapPlan, 0, len(restoredFiles))
+	cleanupStaged := func() {
+		for _, plan := range staged {
+			if plan.tmp != "" {
+				_ = os.Remove(plan.tmp)
+			}
+		}
+	}
 	for _, name := range restoredFiles {
 		dst, ok := targets[name]
 		if !ok {
 			continue
 		}
 		if err := os.MkdirAll(filepath.Dir(dst), 0o700); err != nil {
+			cleanupStaged()
 			writeError(w, http.StatusInternalServerError, "Failed to prepare target directory")
 			return
 		}
 		src := filepath.Join(stageDir, name)
-		tmpDst := dst + ".restore-tmp"
-		if err := copyFileAtomic(src, tmpDst); err != nil {
+		tmpFile, err := os.CreateTemp(filepath.Dir(dst), ".dango-restore-*")
+		if err != nil {
+			cleanupStaged()
 			writeError(w, http.StatusInternalServerError, "Failed to stage restored database: "+name)
 			return
 		}
-		if err := os.Rename(tmpDst, dst); err != nil {
-			os.Remove(tmpDst)
-			writeError(w, http.StatusInternalServerError, "Failed to replace database: "+name)
+		tmpDst := tmpFile.Name()
+		_ = tmpFile.Close()
+		if err := copyFileAtomic(src, tmpDst); err != nil {
+			_ = os.Remove(tmpDst)
+			cleanupStaged()
+			writeError(w, http.StatusInternalServerError, "Failed to stage restored database: "+name)
 			return
 		}
-		// Remove stale WAL/SHM sidecars so the restored database opens cleanly on restart.
-		_ = os.Remove(dst + "-wal")
-		_ = os.Remove(dst + "-shm")
+		staged = append(staged, swapPlan{name: name, dst: dst, tmp: tmpDst})
 	}
+
+	// Pause background processing and close active SQLite handles before replacing files.
+	s.isPaused.Store(true)
+	if s.outboxEngine != nil {
+		s.outboxEngine.Pause()
+	}
+	for _, plan := range staged {
+		if plan.name == "catalog_cache.db" {
+			s.catalogCacheMu.Lock()
+			if s.catalogCache != nil {
+				_ = s.catalogCache.Close()
+				s.catalogCache = nil
+			}
+			s.catalogCacheMu.Unlock()
+		}
+	}
+	for _, plan := range staged {
+		if plan.name == "dango.db" && s.db != nil {
+			_ = s.db.Close()
+			break
+		}
+	}
+
+	rollbackSwaps := func() {
+		for i := len(staged) - 1; i >= 0; i-- {
+			plan := &staged[i]
+			if !plan.swapped {
+				if plan.tmp != "" {
+					_ = os.Remove(plan.tmp)
+				}
+				continue
+			}
+			if plan.hadOrig && plan.origBackup != "" {
+				_ = os.Rename(plan.origBackup, plan.dst)
+			} else {
+				_ = os.Remove(plan.dst)
+			}
+		}
+	}
+
+	for i := range staged {
+		plan := &staged[i]
+		if _, err := os.Stat(plan.dst); err == nil {
+			backupFile, err := os.CreateTemp(filepath.Dir(plan.dst), ".dango-pre-swap-*")
+			if err != nil {
+				rollbackSwaps()
+				writeError(w, http.StatusInternalServerError, "Failed to backup existing database before swap: "+plan.name)
+				return
+			}
+			origBackup := backupFile.Name()
+			_ = backupFile.Close()
+			_ = os.Remove(origBackup)
+			if err := os.Rename(plan.dst, origBackup); err != nil {
+				rollbackSwaps()
+				writeError(w, http.StatusInternalServerError, "Failed to move existing database before swap: "+plan.name)
+				return
+			}
+			plan.origBackup = origBackup
+			plan.hadOrig = true
+		}
+		if err := os.Rename(plan.tmp, plan.dst); err != nil {
+			if plan.hadOrig && plan.origBackup != "" {
+				_ = os.Rename(plan.origBackup, plan.dst)
+			}
+			rollbackSwaps()
+			writeError(w, http.StatusInternalServerError, "Failed to replace database: "+plan.name)
+			return
+		}
+		plan.tmp = ""
+		plan.swapped = true
+		// Remove stale WAL/SHM sidecars so the restored database opens cleanly on restart.
+		_ = os.Remove(plan.dst + "-wal")
+		_ = os.Remove(plan.dst + "-shm")
+	}
+
+	for _, plan := range staged {
+		if plan.origBackup != "" {
+			_ = os.Remove(plan.origBackup)
+		}
+	}
+	s.restorePending.Store(true)
 
 	writeJSON(w, http.StatusOK, map[string]any{
 		"status":             "ok",

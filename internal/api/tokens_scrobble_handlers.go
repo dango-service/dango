@@ -1,9 +1,11 @@
 package api
 
 import (
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"math"
+	"math/big"
 	"net/http"
 	"strconv"
 	"strings"
@@ -106,6 +108,137 @@ func (s *Server) handleUserTokenDelete(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+const pairingPinTTL = 5 * time.Minute
+
+func generatePairingPin() (string, error) {
+	n, err := rand.Int(rand.Reader, big.NewInt(1000000))
+	if err != nil {
+		return "", fmt.Errorf("generate pairing PIN: %w", err)
+	}
+	return fmt.Sprintf("%06d", n.Int64()), nil
+}
+
+func hashPairingPin(pin string) string {
+	return auth.HashToken("dango_pin_v1:" + pin)
+}
+
+func normalizePairingPin(raw string) (string, bool) {
+	var b strings.Builder
+	b.Grow(6)
+	for i := 0; i < len(raw); i++ {
+		ch := raw[i]
+		if ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '-' {
+			continue
+		}
+		if ch < '0' || ch > '9' {
+			return "", false
+		}
+		b.WriteByte(ch)
+	}
+	pin := b.String()
+	if len(pin) != 6 {
+		return "", false
+	}
+	return pin, true
+}
+
+// handleUserTokenPinCreate generates a short-lived, single-use 6-digit pairing PIN
+// that an external client can exchange for a personal API token.
+func (s *Server) handleUserTokenPinCreate(w http.ResponseWriter, r *http.Request) {
+	u := UserFromContext(r.Context())
+	if u == nil {
+		writeError(w, http.StatusUnauthorized, "Authentication required")
+		return
+	}
+
+	var req struct {
+		Name string `json:"name"`
+	}
+	_ = readJSON(r, &req)
+
+	label := strings.TrimSpace(req.Name)
+	if runes := []rune(label); len(runes) > 80 {
+		label = string(runes[:80])
+	}
+
+	now := s.now().UTC()
+	expiresAt := now.Add(pairingPinTTL)
+
+	var pin string
+	var err error
+	for attempt := 0; attempt < 5; attempt++ {
+		pin, err = generatePairingPin()
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, "Failed to generate pairing PIN")
+			return
+		}
+		err = s.db.CreateUserTokenPin(r.Context(), u.ID, hashPairingPin(pin), label, now, expiresAt)
+		if !errors.Is(err, database.ErrPinCollision) {
+			break
+		}
+	}
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "Failed to store pairing PIN")
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"pin":        pin,
+		"name":       label,
+		"expires_at": expiresAt.UTC().Format(time.RFC3339),
+		"expires_in": int(pairingPinTTL.Seconds()),
+	})
+}
+
+// handlePinClaim exchanges a valid single-use 6-digit pairing PIN for a new personal API token.
+func (s *Server) handlePinClaim(w http.ResponseWriter, r *http.Request) {
+	clientIP := extractClientIP(r)
+	if s.pinLimiter != nil && !s.pinLimiter.Allow(clientIP) {
+		w.Header().Set("Retry-After", "60")
+		writeError(w, http.StatusTooManyRequests, "Too many PIN attempts. Please wait a minute and try again.")
+		return
+	}
+
+	var req struct {
+		Pin  string `json:"pin"`
+		Name string `json:"name"`
+	}
+	if err := readJSON(r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, "Invalid JSON payload")
+		return
+	}
+
+	pin, ok := normalizePairingPin(req.Pin)
+	if !ok {
+		writeError(w, http.StatusBadRequest, "Enter a valid 6-digit pairing PIN")
+		return
+	}
+
+	rawToken := "dango_tok_" + auth.GenerateToken()[:32]
+	tokenPrefix := rawToken[:16]
+	tokenHash := auth.HashToken(rawToken)
+
+	claimed, username, err := s.db.ClaimUserTokenPin(r.Context(), hashPairingPin(pin), req.Name, tokenHash, tokenPrefix, s.now())
+	if errors.Is(err, database.ErrInvalidOrExpiredPin) {
+		writeError(w, http.StatusUnauthorized, "Invalid or expired pairing PIN")
+		return
+	}
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "Failed to claim pairing PIN")
+		return
+	}
+
+	s.Log("INFO", "AUTH", fmt.Sprintf("Paired new API token %q (%s...) via PIN for user %q", claimed.Name, claimed.TokenPrefix, username))
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"token":        rawToken,
+		"name":         claimed.Name,
+		"token_hash":   claimed.TokenHash,
+		"token_prefix": claimed.TokenPrefix,
+		"username":     username,
+	})
+}
+
 type scrobbleRequest struct {
 	Title         string         `json:"title"`
 	SeriesTitle   string         `json:"series_title"`
@@ -180,6 +313,10 @@ func (s *Server) handleScrobble(w http.ResponseWriter, r *http.Request) {
 	}
 	if mediaType == "" {
 		mediaType = "unknown"
+	}
+	switch mediaType {
+	case "tv", "series", "episode":
+		mediaType = "show"
 	}
 	isExplicitVideo := mediaType == "anime" || mediaType == "show" || mediaType == "movie"
 	readingEvent := readingEndpoint || mediaType == "reading" || mediaType == "chapter" || (!isExplicitVideo && (req.Chapter != nil || req.Volume != nil))

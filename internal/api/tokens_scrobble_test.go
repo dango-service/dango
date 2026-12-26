@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/dango-service/dango/internal/auth"
 	"github.com/dango-service/dango/internal/database"
@@ -823,4 +824,254 @@ func TestPerTokenRoutingScopesAndVideoAutoDetection(t *testing.T) {
 			t.Fatalf("expected inferred media_type=anime, got %v", resp["media_type"])
 		}
 	})
+}
+
+func TestUserTokenPinPairingFlow(t *testing.T) {
+	server, db, userA, sessionA := setupTestServer(t)
+	defer db.Close()
+
+	ctx := context.Background()
+	configureReaderTestTracker(t, db, userA.ID, "anilist", true, true)
+
+	// Create a second user to verify multi-user isolation.
+	userB := &model.User{
+		ID:           "user-b-pin-test",
+		Username:     "bob",
+		DisplayName:  "Bob",
+		PasswordHash: "hashed",
+		Role:         "member",
+		Enabled:      true,
+	}
+	if err := db.CreateUser(ctx, userB); err != nil {
+		t.Fatalf("create user B: %v", err)
+	}
+	configureReaderTestTracker(t, db, userB.ID, "anilist", true, true)
+
+	// Freeze clock for deterministic expiry checks.
+	now := time.Date(2026, 12, 25, 16, 0, 0, 0, time.UTC)
+	server.clock = func() time.Time { return now }
+
+	// 1. Unauthenticated PIN creation -> 401.
+	t.Run("unauthenticated PIN create returns 401", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/user/tokens/pin", strings.NewReader(`{"name":"Kindle"}`))
+		rr := httptest.NewRecorder()
+		server.ServeHTTP(rr, req)
+		if rr.Code != http.StatusUnauthorized {
+			t.Fatalf("expected 401, got %d: %s", rr.Code, rr.Body.String())
+		}
+	})
+
+	// Seed an existing API token for user A (used for DevMode gate check and re-pairing test).
+	existingTok := "dango_tok_existing_pairing_test"
+	if err := db.CreateUserToken(ctx, &model.UserToken{
+		TokenHash:   auth.HashToken(existingTok),
+		UserID:      userA.ID,
+		Name:        "Old Token",
+		TokenPrefix: existingTok[:16],
+	}); err != nil {
+		t.Fatalf("create existing token: %v", err)
+	}
+
+	// 2. Production API token cannot create a PIN (403).
+	t.Run("production API token cannot create PIN", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/user/tokens/pin", strings.NewReader(`{"name":"Escalated"}`))
+		req.Header.Set("Authorization", "Bearer "+existingTok)
+		rr := httptest.NewRecorder()
+		server.ServeHTTP(rr, req)
+		if rr.Code != http.StatusForbidden {
+			t.Fatalf("expected 403, got %d: %s", rr.Code, rr.Body.String())
+		}
+	})
+
+	// 3. Session creates PIN with explicit name, claims with hyphen/space formatting,
+	//    verifies single-use enforcement and scrobble access under user A only.
+	t.Run("session creates PIN, claim exchanges token once and scopes to owner", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/user/tokens/pin", strings.NewReader(`{"name":"Kindle Hicham"}`))
+		req.AddCookie(&http.Cookie{Name: auth.SessionCookieName, Value: sessionA})
+		rr := httptest.NewRecorder()
+		server.ServeHTTP(rr, req)
+		if rr.Code != http.StatusOK {
+			t.Fatalf("expected 200 creating PIN, got %d: %s", rr.Code, rr.Body.String())
+		}
+		var created struct {
+			Pin       string `json:"pin"`
+			Name      string `json:"name"`
+			ExpiresAt string `json:"expires_at"`
+			ExpiresIn int    `json:"expires_in"`
+		}
+		if err := json.Unmarshal(rr.Body.Bytes(), &created); err != nil {
+			t.Fatalf("decode PIN response: %v", err)
+		}
+		if len(created.Pin) != 6 || created.Name != "Kindle Hicham" || created.ExpiresIn != 300 {
+			t.Fatalf("unexpected PIN response: %+v", created)
+		}
+
+		// Claim with hyphenated formatting and an old Bearer header present (re-pairing scenario).
+		formattedPin := created.Pin[:3] + "-" + created.Pin[3:]
+		claimBody, _ := json.Marshal(map[string]string{"pin": " " + formattedPin + " ", "name": "KOReader"})
+		claimReq := httptest.NewRequest(http.MethodPost, "/api/v1/auth/pin/claim", bytes.NewReader(claimBody))
+		claimReq.RemoteAddr = "198.51.100.10:12345"
+		claimReq.Header.Set("Authorization", "Bearer "+existingTok)
+		claimRR := httptest.NewRecorder()
+		server.ServeHTTP(claimRR, claimReq)
+		if claimRR.Code != http.StatusOK {
+			t.Fatalf("expected 200 claiming PIN with stale Bearer token, got %d: %s", claimRR.Code, claimRR.Body.String())
+		}
+		var claimed struct {
+			Token       string `json:"token"`
+			Name        string `json:"name"`
+			TokenHash   string `json:"token_hash"`
+			TokenPrefix string `json:"token_prefix"`
+			Username    string `json:"username"`
+		}
+		if err := json.Unmarshal(claimRR.Body.Bytes(), &claimed); err != nil {
+			t.Fatalf("decode claim response: %v", err)
+		}
+		if !strings.HasPrefix(claimed.Token, "dango_tok_") || claimed.Name != "Kindle Hicham" || claimed.Username != userA.Username {
+			t.Fatalf("unexpected claim response: %+v", claimed)
+		}
+
+		// Verify token belongs to user A and not user B.
+		userBTokens, err := db.GetUserTokens(ctx, userB.ID)
+		if err != nil {
+			t.Fatalf("get user B tokens: %v", err)
+		}
+		if len(userBTokens) != 0 {
+			t.Fatalf("expected user B to have 0 tokens, got %d", len(userBTokens))
+		}
+
+		// Scrobble with newly paired token succeeds.
+		scrobbleBody, _ := json.Marshal(map[string]any{
+			"title":       "Lord of Mysteries",
+			"media_type":  "novel",
+			"chapter":     1,
+			"identifiers": map[string]any{"anilist_id": 133484},
+		})
+		scrobbleReq := httptest.NewRequest(http.MethodPost, "/api/v1/scrobble", bytes.NewReader(scrobbleBody))
+		scrobbleReq.Header.Set("Authorization", "Bearer "+claimed.Token)
+		scrobbleRR := httptest.NewRecorder()
+		server.ServeHTTP(scrobbleRR, scrobbleReq)
+		if scrobbleRR.Code != http.StatusAccepted {
+			t.Fatalf("expected 202 Accepted from paired token scrobble, got %d: %s", scrobbleRR.Code, scrobbleRR.Body.String())
+		}
+
+		// Single-use: second claim with same PIN returns 401.
+		replayBody, _ := json.Marshal(map[string]string{"pin": created.Pin})
+		replayReq := httptest.NewRequest(http.MethodPost, "/api/v1/auth/pin/claim", bytes.NewReader(replayBody))
+		replayReq.RemoteAddr = "198.51.100.11:12345"
+		replayRR := httptest.NewRecorder()
+		server.ServeHTTP(replayRR, replayReq)
+		if replayRR.Code != http.StatusUnauthorized {
+			t.Fatalf("expected 401 on PIN replay, got %d: %s", replayRR.Code, replayRR.Body.String())
+		}
+	})
+
+	// 4. Blank name on PIN creation uses client fallback name ("KOReader").
+	t.Run("blank PIN label uses claiming device name", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/user/tokens/pin", strings.NewReader(`{}`))
+		req.AddCookie(&http.Cookie{Name: auth.SessionCookieName, Value: sessionA})
+		rr := httptest.NewRecorder()
+		server.ServeHTTP(rr, req)
+		if rr.Code != http.StatusOK {
+			t.Fatalf("expected 200 creating blank-label PIN, got %d: %s", rr.Code, rr.Body.String())
+		}
+		var created struct {
+			Pin string `json:"pin"`
+		}
+		_ = json.Unmarshal(rr.Body.Bytes(), &created)
+
+		claimBody, _ := json.Marshal(map[string]string{"pin": created.Pin[:3] + " " + created.Pin[3:], "name": "KOReader"})
+		claimReq := httptest.NewRequest(http.MethodPost, "/api/v1/auth/pin/claim", bytes.NewReader(claimBody))
+		claimReq.RemoteAddr = "198.51.100.12:12345"
+		claimRR := httptest.NewRecorder()
+		server.ServeHTTP(claimRR, claimReq)
+		if claimRR.Code != http.StatusOK {
+			t.Fatalf("expected 200 claiming PIN, got %d: %s", claimRR.Code, claimRR.Body.String())
+		}
+		var claimed struct {
+			Name string `json:"name"`
+		}
+		_ = json.Unmarshal(claimRR.Body.Bytes(), &claimed)
+		if claimed.Name != "KOReader" {
+			t.Fatalf("expected fallback token name KOReader, got %q", claimed.Name)
+		}
+	})
+
+	// 5. Expiration after 5 minutes returns 401.
+	t.Run("expired PIN returns 401", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/user/tokens/pin", strings.NewReader(`{"name":"Expiring"}`))
+		req.AddCookie(&http.Cookie{Name: auth.SessionCookieName, Value: sessionA})
+		rr := httptest.NewRecorder()
+		server.ServeHTTP(rr, req)
+		if rr.Code != http.StatusOK {
+			t.Fatalf("expected 200 creating expiring PIN, got %d: %s", rr.Code, rr.Body.String())
+		}
+		var created struct {
+			Pin string `json:"pin"`
+		}
+		_ = json.Unmarshal(rr.Body.Bytes(), &created)
+
+		now = now.Add(pairingPinTTL + time.Second)
+		claimBody, _ := json.Marshal(map[string]string{"pin": created.Pin})
+		claimReq := httptest.NewRequest(http.MethodPost, "/api/v1/auth/pin/claim", bytes.NewReader(claimBody))
+		claimReq.RemoteAddr = "198.51.100.13:12345"
+		claimRR := httptest.NewRecorder()
+		server.ServeHTTP(claimRR, claimReq)
+		if claimRR.Code != http.StatusUnauthorized {
+			t.Fatalf("expected 401 for expired PIN, got %d: %s", claimRR.Code, claimRR.Body.String())
+		}
+	})
+
+	// 6. Rate limiting: 6th attempt from the same IP within 1 minute returns 429 with Retry-After: 60.
+	t.Run("rate limits PIN claim attempts per IP", func(t *testing.T) {
+		for i := 1; i <= 6; i++ {
+			claimReq := httptest.NewRequest(http.MethodPost, "/api/v1/auth/pin/claim", strings.NewReader(`{"pin":"000000"}`))
+			claimReq.RemoteAddr = "203.0.113.55:4444"
+			claimRR := httptest.NewRecorder()
+			server.ServeHTTP(claimRR, claimReq)
+			if i <= 5 {
+				if claimRR.Code != http.StatusUnauthorized {
+					t.Fatalf("attempt %d expected 401, got %d", i, claimRR.Code)
+				}
+			} else {
+				if claimRR.Code != http.StatusTooManyRequests {
+					t.Fatalf("attempt 6 expected 429, got %d: %s", claimRR.Code, claimRR.Body.String())
+				}
+				if got := claimRR.Header().Get("Retry-After"); got != "60" {
+					t.Fatalf("expected Retry-After: 60, got %q", got)
+				}
+			}
+		}
+	})
+}
+
+func TestScrobbleVideoAliasValidation(t *testing.T) {
+	server, db, user, sessionToken := setupTestServer(t)
+	defer db.Close()
+	configureReaderTestTracker(t, db, user.ID, "trakt", true, true)
+
+	cases := []struct {
+		name string
+		body string
+	}{
+		{
+			name: "series alias rejects episode zero",
+			body: `{"title":"Breaking Bad","media_type":"series","season":1,"episode":0,"identifiers":{"tvdb_id":"81189"}}`,
+		},
+		{
+			name: "tv alias rejects reading chapter field",
+			body: `{"title":"Breaking Bad","media_type":"tv","season":1,"chapter":5,"identifiers":{"tvdb_id":"81189"}}`,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodPost, "/api/v1/scrobble", strings.NewReader(tc.body))
+			req.AddCookie(&http.Cookie{Name: auth.SessionCookieName, Value: sessionToken})
+			rr := httptest.NewRecorder()
+			server.ServeHTTP(rr, req)
+			if rr.Code != http.StatusUnprocessableEntity {
+				t.Fatalf("expected 422, got %d: %s", rr.Code, rr.Body.String())
+			}
+		})
+	}
 }

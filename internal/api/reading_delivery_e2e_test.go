@@ -248,7 +248,19 @@ func TestAdultReadingIsPrivateOnAniListAndSkippedOnMAL(t *testing.T) {
 				t.Error("mutation did not request private visibility")
 			}
 			privateWrites.Add(1)
-			fmt.Fprint(w, `{"data":{"SaveMediaListEntry":{"id":1,"mediaId":152284,"status":"CURRENT","progress":3,"private":true}}}`)
+			payload := map[string]any{
+				"id":       1,
+				"mediaId":  152284,
+				"status":   "CURRENT",
+				"progress": 3,
+				"private":  true,
+			}
+			if startedAt, ok := query.Variables["startedAt"]; ok && startedAt != nil {
+				payload["startedAt"] = startedAt
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"data": map[string]any{"SaveMediaListEntry": payload},
+			})
 		case strings.Contains(query.Query, "MediaList("):
 			fmt.Fprint(w, `{"data":{"MediaList":null}}`)
 		default:
