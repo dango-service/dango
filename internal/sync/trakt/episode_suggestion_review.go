@@ -223,13 +223,22 @@ func suggestionSourceIdentity(item *model.OutboxItem) (string, string) {
 }
 
 // Backfill starts at the accepted destination block, not episode one of the
-// merged destination season. The original item must precede ApplyOverride.
+// merged destination season. When an override maps 1:1 within the same season
+// without shifting episode numbers (e.g. S1E5- -> S1E5-), backfill starts at 1.
 func (d *Dispatcher) acceptedBackfillStart(ctx context.Context, source *model.OutboxItem) (int, error) {
 	res, err := d.db.ResolveOverrideForItem(ctx, source.UserID, source.MediaItemID, source.SeriesTitle, "trakt", source.MediaType, source.SeasonNumber, source.EpisodeNumber)
 	if err != nil || !res.Matched || res.Action == "skip" || database.IsIdentityOnlyOverride(res.Rule) {
 		return 1, err
 	}
-	start := database.RemapEpisode(res.Rule, res.Rule.SrcStart)
+	epRes, matched := database.ResolveOverrideEpisode(res.Rule, res.Rule.SrcStart)
+	start := res.Rule.SrcStart
+	if matched && epRes.Action != "skip" && epRes.MappedEpisode > 0 {
+		start = epRes.MappedEpisode
+	}
+	sameSeason := epRes.TargetSeason == nil || *epRes.TargetSeason == source.SeasonNumber
+	if sameSeason && start == res.Rule.SrcStart {
+		return 1, nil
+	}
 	if start < 1 {
 		start = 1
 	}
