@@ -243,3 +243,143 @@ func TestTraktEpisodeSuggestionsRespectOptInAndAcceptedMappings(t *testing.T) {
 		t.Fatalf("backfill must begin at accepted destination block: start=%d err=%v", start, err)
 	}
 }
+
+func TestDirectVideoShowScrobbleSkipsReviewAndBackfillsWhenEpisodeExistsOnTrakt(t *testing.T) {
+	writes := 0
+	var added []int
+	plays := []*gotrakt.HistoryItem{
+		{ID: 1, Show: &gotrakt.Show{IDs: gotrakt.IDs{Trakt: 283328}}, Episode: &gotrakt.Episode{Season: 1, Number: 1}},
+		{ID: 2, Show: &gotrakt.Show{IDs: gotrakt.IDs{Trakt: 283328}}, Episode: &gotrakt.Episode{Season: 1, Number: 2}},
+		{ID: 3, Show: &gotrakt.Show{IDs: gotrakt.IDs{Trakt: 283328}}, Episode: &gotrakt.Episode{Season: 1, Number: 3}},
+	}
+	remote := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/shows/283328/seasons":
+			_, _ = w.Write([]byte(`[{"number":1,"aired_episodes":6,"episodes":[{"season":1,"number":1},{"season":1,"number":2},{"season":1,"number":3},{"season":1,"number":4},{"season":1,"number":5},{"season":1,"number":6}]}]`))
+		case r.Method == http.MethodGet && r.URL.Path == "/sync/history/shows/283328":
+			_ = json.NewEncoder(w).Encode(plays)
+		case r.Method == http.MethodPost && r.URL.Path == "/sync/history":
+			writes++
+			var input gotrakt.SyncItems
+			if err := json.NewDecoder(r.Body).Decode(&input); err != nil || len(input.Shows) != 1 || len(input.Shows[0].Seasons) != 1 {
+				t.Errorf("invalid history payload: %+v %v", input, err)
+				http.Error(w, "invalid history", http.StatusBadRequest)
+				return
+			}
+			season := input.Shows[0].Seasons[0]
+			for i, ep := range season.Episodes {
+				added = append(added, ep.Number)
+				plays = append(plays, &gotrakt.HistoryItem{
+					ID:        int64(10 + i),
+					WatchedAt: ep.WatchedAt,
+					Show:      &gotrakt.Show{IDs: gotrakt.IDs{Trakt: 283328}},
+					Episode:   &gotrakt.Episode{Season: season.Number, Number: ep.Number},
+				})
+			}
+			_, _ = fmt.Fprintf(w, `{"added":{"episodes":%d},"not_found":{"episodes":[]}}`, len(season.Episodes))
+		default:
+			t.Errorf("unexpected request: %s %s", r.Method, r.URL)
+			http.NotFound(w, r)
+		}
+	}))
+	defer remote.Close()
+
+	db, err := database.Open(filepath.Join(t.TempDir(), "direct.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	ctx := context.Background()
+	if err := db.CreateUser(ctx, &model.User{ID: "user", Username: "user", PasswordHash: "fixture"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpsertSyncSettings(ctx, &model.SyncSettings{UserID: "user", TraktEpisodeSuggestions: true, BackfillPreviousEpisodes: true}); err != nil {
+		t.Fatal(err)
+	}
+	key := []byte("01234567890123456789012345678901")
+	token, err := crypto.Encrypt("fixture", key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpsertTrackerAuth(ctx, &model.TrackerAuth{UserID: "user", Tracker: "trakt", AccessToken: token, ClientID: "client", IsEnabled: true}); err != nil {
+		t.Fatal(err)
+	}
+	item := &model.OutboxItem{
+		ID:             "direct-event",
+		UserID:         "user",
+		Tracker:        "trakt",
+		MediaType:      "show",
+		MediaItemID:    "tvdb:462856",
+		TargetMediaID:  "trakt:283328",
+		SeriesTitle:    "CIA (2026)",
+		SeasonNumber:   1,
+		EpisodeNumber:  5,
+		IdempotencyKey: model.DirectVideoKeyPrefix + "cia-s01e05",
+	}
+	if err := db.SavePlaybackObservation(ctx, item.ID, &model.PlaybackObservation{SourceKey: "direct-video:mpv:cia-s01e05"}); err != nil {
+		t.Fatal(err)
+	}
+
+	dispatcher := NewDispatcher(db, key, remote.Client(), gotrakt.WithBaseURL(remote.URL))
+	if err := dispatcher.Dispatch(ctx, item); err != nil {
+		t.Fatalf("direct-video show scrobble should sync without manual review: %v", err)
+	}
+	if reviews, err := db.GetReviews(ctx, item.UserID); err != nil || len(reviews) != 0 {
+		t.Fatalf("expected zero reviews, got %+v (err=%v)", reviews, err)
+	}
+	if writes != 1 || len(added) != 2 || added[0] != 4 || added[1] != 5 {
+		t.Fatalf("expected backfill of missing episodes [4 5], got writes=%d added=%v", writes, added)
+	}
+}
+
+func TestAcceptedBackfillStartAllowsFullSeasonForIdentitySameSeasonOverride(t *testing.T) {
+	db, err := database.Open(filepath.Join(t.TempDir(), "backfill.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	ctx := context.Background()
+	if err := db.CreateUser(ctx, &model.User{ID: "user", Username: "user", PasswordHash: "fixture"}); err != nil {
+		t.Fatal(err)
+	}
+	dispatcher := NewDispatcher(db, []byte("01234567890123456789012345678901"), nil)
+
+	if err := db.CreateOverride(ctx, &model.OverrideRule{
+		ID:             "identity-s1-e5-plus",
+		UserID:         "user",
+		SourceProvider: "tvdb",
+		SourceID:       "462856",
+		SourceScope:    `{"source_season":1,"media_type":"show","target_season":1}`,
+		TargetProvider: "trakt",
+		TargetID:       "283328",
+		SrcStart:       5,
+		SrcEnd:         0,
+		TargetRange:    "5-",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.CreateOverride(ctx, &model.OverrideRule{
+		ID:             "merged-s2-to-s1",
+		UserID:         "user",
+		SourceProvider: "tvdb",
+		SourceID:       "410071",
+		SourceScope:    `{"source_season":2,"media_type":"show","target_season":1}`,
+		TargetProvider: "trakt",
+		TargetID:       "40",
+		SrcStart:       1,
+		SrcEnd:         3,
+		TargetRange:    "13-15",
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	identityItem := &model.OutboxItem{UserID: "user", MediaItemID: "tvdb:462856", SeriesTitle: "CIA (2026)", MediaType: "show", SeasonNumber: 1, EpisodeNumber: 5}
+	if start, err := dispatcher.acceptedBackfillStart(ctx, identityItem); err != nil || start != 1 {
+		t.Fatalf("identity same-season override S1E5- -> S1E5- must backfill from 1: start=%d err=%v", start, err)
+	}
+	mergedItem := &model.OutboxItem{UserID: "user", MediaItemID: "tvdb:410071", SeriesTitle: "Merged Seasons", MediaType: "show", SeasonNumber: 2, EpisodeNumber: 3}
+	if start, err := dispatcher.acceptedBackfillStart(ctx, mergedItem); err != nil || start != 13 {
+		t.Fatalf("merged-season override S2E1-3 -> S1E13-15 must backfill from 13: start=%d err=%v", start, err)
+	}
+}

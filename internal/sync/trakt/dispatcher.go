@@ -389,6 +389,9 @@ func (d *Dispatcher) resolveShowIDsWithSuggestions(ctx context.Context, client *
 			}
 			if settings != nil && settings.TraktEpisodeSuggestions {
 				shouldSuggest := !authoritativeEpisodes
+				if shouldSuggest && !strings.EqualFold(sourceItem.MediaType, "anime") && !d.hasSupportedSourceCatalog(ctx, &sourceItem) {
+					shouldSuggest = false
+				}
 				if authoritativeEpisodes {
 					targetCatalog, _ := traktEpisodeCatalog(ctx, client, ids)
 					if len(targetCatalog) > 0 && !targetEpisodeExists(targetCatalog, item.SeasonNumber, item.EpisodeNumber) {
