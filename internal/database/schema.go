@@ -171,6 +171,14 @@ CREATE TABLE IF NOT EXISTS reading_sync_boundaries (
     PRIMARY KEY(user_id,tracker,target_media_id)
 );
 
+CREATE TABLE IF NOT EXISTS sync_event_requests (
+    event_id   TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_sync_event_requests_request_id
+    ON sync_event_requests(request_id);
+
 CREATE TABLE IF NOT EXISTS scrobble_token_events (
     event_id   TEXT PRIMARY KEY,
     token_hash TEXT NOT NULL,

@@ -1753,15 +1753,19 @@ async function loadTimeline(preserveLoaded = false) {
         const seriesId = rawTitle ? rawTitle.toLowerCase() : (ev.series_guid || ('series-' + (ev.id || idx)));
         const userScope = ev.username || ev.user || (ev.user_id && !ev.user_id.includes("-") ? ev.user_id : (window.currentUser?.username || "admin"));
         const ratingGroup = String(ev.media_type || "").startsWith("rate_") ? `_rating_${ev.rating_group || ev.id || idx}` : "";
-        const workKey = `${ev.user_id || userScope}_${ev.reading_work_key || seriesId}_${Number(ev.year || 0)}_${isManga && ev.media_type === 'novel' ? 'novel' : isManga ? 'manga' : 'anime'}_${ev.video_format || ''}_s${seasonNum}${ratingGroup}`;
+        const isApiOcc = !isManga && String(ev.rating_group || "").startsWith("api-video-v1:occ:");
+        const workKey = `${ev.user_id || userScope}_${ev.reading_work_key || seriesId}_${Number(ev.year || 0)}_${isManga && ev.media_type === 'novel' ? 'novel' : isManga ? 'manga' : 'anime'}_${isApiOcc ? '' : (ev.video_format || '')}_s${seasonNum}${ratingGroup}`;
         const eventProgress = ev.progress_chapter != null ? ev.progress_chapter : (ev.episode ?? 1);
         const outcomeBucket = timelineOutcomeBucket(ev);
-        let groupKey = `${workKey}_${eventProgress}_${outcomeBucket}`;
-        if (!isManga && String(ev.rating_group || "").startsWith("api-video-v1:occ:")) {
+        const requestId = String(ev.request_id || "").trim();
+        let groupKey = requestId
+          ? `req_${ev.user_id || userScope}_${requestId}_${outcomeBucket}`
+          : `${workKey}_${eventProgress}_${outcomeBucket}`;
+        if (!requestId && isApiOcc) {
           groupKey += `_occurrence_${ev.rating_group}`;
         }
         const eventMs = Date.parse(ev.created_at || "");
-        if (isManga && Number.isFinite(eventMs)) {
+        if (!requestId && isManga && Number.isFinite(eventMs)) {
           const nearby = [...groupedMap.entries()].find(([, group]) => group.workKey === workKey &&
             group.eventProgress === eventProgress && group.outcomeBucket === outcomeBucket &&
             (!ev.reading_epoch || !group.readingEpoch || group.readingEpoch === ev.reading_epoch) &&
