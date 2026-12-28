@@ -302,7 +302,7 @@ func TestReadingWebhookSyncsMALWhileAniListIdentityNeedsVisibleReview(t *testing
 		rereading, skipMissing    bool
 	}{
 		{"advance_after_stale_skip", 164, 8, 1, "completed", false, false},
-		{"already_confirmed_by_MAL", 170, 8, 0, "completed", false, false},
+		{"already_confirmed_by_MAL", 170, 8, 0, "superseded", false, false},
 		{"volume_only_change", 170, 7, 1, "completed", false, false},
 		{"preserve_newer_remote_progress", 171, 8, 0, "superseded", false, false},
 		{"preserve_newer_remote_volume", 170, 9, 0, "superseded", false, false},
@@ -473,12 +473,12 @@ func TestReadingWebhookSyncsMALWhileAniListIdentityNeedsVisibleReview(t *testing
 					if event.LastError == "" || event.SyncAfter == nil || event.SyncAfter.Progress != tc.progress || event.SyncAfter.Volumes != tc.volumes {
 						t.Fatalf("skipped remote state is missing: %+v", event)
 					}
+					if tc.name == "already_confirmed_by_MAL" && (event.Result != "already_current" || event.CanUndo) {
+						t.Fatalf("already-current remote state must be marked already_current without undo: %+v", event)
+					}
 				}
 				if event.Tracker == "myanimelist" && event.Status == "completed" && event.Episode == 170 {
 					visibleMAL = true
-					if tc.writes == 0 && (event.Result != "already_current" || event.CanUndo || event.SyncAfter == nil || event.SyncAfter.Progress != 170 || event.SyncAfter.Volumes != 8) {
-						t.Fatalf("confirmed remote state was lost or offered undo: %+v", event)
-					}
 				}
 				if event.Tracker == "anilist" && event.Status == wantAniStatus && event.Episode == 170 {
 					visibleAni = true
