@@ -1,10 +1,11 @@
+import { loadAppSource } from './test_app_source.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
 const escapeHtml = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 for (const folder of ['web']) {
-  const source = await readFile(new URL(`../${folder}/app.js`, import.meta.url), 'utf8');
+  const source = await loadAppSource(folder);
   const html = await readFile(new URL(`../${folder}/index.html`, import.meta.url), 'utf8');
   new vm.Script(source);
   const timeline = html.slice(html.indexOf('id="tab-timeline"'), html.indexOf('id="tab-review"'));

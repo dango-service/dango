@@ -1,9 +1,10 @@
+import { loadAppSourceSync } from './test_app_source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-for (const relative of ['./app.js']) {
-  const source=fs.readFileSync(new URL(relative,import.meta.url),'utf8');
+for (const relative of ['web']) {
+  const source=loadAppSourceSync(relative);
   new vm.Script(source);
   const functions=source.slice(source.indexOf('function routingConnectionKey('),source.indexOf('async function saveRoutingOverlapWarning('));
   const panel={hidden:true,innerHTML:''}, select={};
@@ -54,7 +55,7 @@ for (const relative of ['./app.js']) {
   assert.equal(toasts.some(([,kind])=>kind==='error'),false);
 }
 
-const source=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
+const source=loadAppSourceSync('web');
 const start=source.indexOf("if (reviewScope.kind === 'watchlist_import')");
 const branch=source.slice(start,source.indexOf('const suggestion = suggestionFor(item);',start));
 const row={},scope=vm.createContext({

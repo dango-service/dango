@@ -1,9 +1,10 @@
 // Run with: node web/undo_timeline.test.mjs
+import { loadAppSource } from './test_app_source.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
-const source = await readFile(new URL('./app.js', import.meta.url), 'utf8');
+const source = await loadAppSource('web');
 const undo = source.slice(source.indexOf('async function undoTimelineEvent('), source.indexOf('async function resyncTimelineEvent('));
 const translate = (key, fallback, params = {}) => (fallback || key).replace(/\{(\w+)\}/g, (match, name) => params[name] ?? match);
 for (const scenario of ['success', 'one tracker changed', 'no history', 'cancel']) {

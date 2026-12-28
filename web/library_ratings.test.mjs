@@ -1,9 +1,10 @@
 // Run with: node web/library_ratings.test.mjs
+import { loadAppSource } from './test_app_source.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
-const source = await readFile(new URL('./app.js', import.meta.url), 'utf8');
+const source = await loadAppSource('web');
 const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
 assert.match(html, /id="edit-lib-score"[^>]*min="0"[^>]*max="10"[^>]*step="0.1"/);
 const submit = source.slice(source.indexOf('async function submitLibraryEdit()'), source.indexOf('async function deleteCurrentLibraryItem()'));

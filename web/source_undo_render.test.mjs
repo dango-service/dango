@@ -1,4 +1,5 @@
 // Accept the real /api/v1/events payload from the Go source-to-worker E2E test.
+import { loadAppSource } from './test_app_source.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
@@ -20,7 +21,7 @@ if (fromStdin) {
   })));
 }
 
-const source = await readFile(new URL('./app.js', import.meta.url), 'utf8');
+const source = await loadAppSource('web');
 const timeline = source.slice(source.indexOf('async function loadTimeline('), source.indexOf('async function loadOlderTimeline('));
 const icons = source.slice(source.indexOf('const Icons ='), source.indexOf('async function parseResponse('));
 for (const events of payloads) {

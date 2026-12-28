@@ -1,9 +1,10 @@
 // Run with: node web/playback_timeline.test.mjs
+import { loadAppSource } from './test_app_source.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
-const source = await readFile(new URL('./app.js', import.meta.url), 'utf8');
+const source = await loadAppSource('web');
 const helpers = source.slice(source.indexOf('function isReadingEvent('), source.indexOf('function getTrackerURL('));
 const timeline = source.slice(source.indexOf('async function loadTimeline('), source.indexOf('async function loadOlderTimeline('));
 const catalogs = Object.fromEntries(await Promise.all(['en', 'es', 'ca'].map(async language => [language, JSON.parse(await readFile(new URL(`./locales/${language}.json`, import.meta.url), 'utf8'))])));

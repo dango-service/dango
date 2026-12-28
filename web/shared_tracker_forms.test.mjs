@@ -1,8 +1,9 @@
+import { loadAppSource } from './test_app_source.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
-const source = await readFile(new URL('./app.js', import.meta.url), 'utf8');
+const source = await loadAppSource('web');
 const fn = source.slice(source.indexOf('function updateSharedTrackerForms('), source.indexOf('async function saveProfileOAuthMode('));
 const elements = new Map();
 for (const tracker of ['simkl', 'trakt']) for (const suffix of ['developer-help', 'dev-creds', 'redirect-group', 'shared-help']) elements.set(`${tracker}-${suffix}`, {style:{}});
