@@ -9,6 +9,7 @@ export const APP_SOURCE_FILES = [
   'js/logs_settings.js',
   'js/routing.js',
   'js/connections.js',
+  'js/trackers_profiles.js',
   'app.js',
 ];
 
