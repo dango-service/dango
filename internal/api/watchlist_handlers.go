@@ -292,18 +292,13 @@ func (s *Server) enqueuePlannedAnime(ctx context.Context, userID string, item co
 	if ids.AniList == 0 {
 		sourceID = fmt.Sprintf("mal:%d", ids.MAL)
 	}
+	ctx = ensureSyncRequestContext(ctx, "")
 	reg := s.ProviderRegistry()
 	queued := 0
 	for _, tracker := range enabled {
-		canonical := strings.ToLower(strings.TrimSpace(tracker))
-		if reg != nil {
-			if mod, ok := reg.GetTracker(tracker); ok {
-				desc := mod.Describe()
-				canonical = desc.ID
-				if !desc.Capabilities.SupportsWatchlist || !desc.Capabilities.SupportsMediaType(contracts.MediaTypeAnime) {
-					continue
-				}
-			}
+		canonical, supported, reason := resolveTrackerIntake(reg, tracker, nil, "watchlist", "anime", false)
+		if !supported && reason != "unknown_tracker" {
+			continue
 		}
 		prefix, target, custom := trackerIDPrefix(canonical), 0, false
 		switch canonical {
@@ -347,7 +342,7 @@ func (s *Server) enqueuePlannedAnime(ctx context.Context, userID string, item co
 		}
 		task := &model.OutboxItem{IdempotencyKey: key, UserID: userID, Tracker: tracker, MediaType: "plan_anime", MediaItemID: sourceID,
 			TargetMediaID: targetID, SeriesTitle: item.Title, Year: item.Year, SeasonNumber: 1, EpisodeNumber: 0}
-		if err := s.outboxRepo.Enqueue(ctx, task); err != nil {
+		if err := s.enqueueIntakeItem(ctx, task); err != nil {
 			return queued, err
 		}
 		queued++

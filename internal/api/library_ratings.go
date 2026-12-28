@@ -190,31 +190,18 @@ func (s *Server) enqueueLibraryRatingWithDiagnostics(ctx context.Context, userID
 			afterSource = provider
 		}
 	}
+	ctx = ensureSyncRequestContext(ctx, "")
 	reg := s.ProviderRegistry()
 	for _, tracker := range enabled {
 		if len(allowedTrackers) > 0 && !ratingTrackerAllowed(tracker, allowedTrackers[0]) {
 			continue
 		}
-		canonicalTracker := strings.ToLower(strings.TrimSpace(tracker))
-		if reg != nil {
-			if mod, ok := reg.GetTracker(tracker); ok {
-				desc := mod.Describe()
-				canonicalTracker = desc.ID
-				if !desc.Capabilities.SupportsRatings {
-					diag[canonicalTracker] = "unsupported_ratings"
-					continue
-				}
-				mt := contracts.MediaType(kind)
-				if reading {
-					if !desc.Capabilities.SupportsMediaType(contracts.MediaTypeManga) && !desc.Capabilities.SupportsMediaType(contracts.MediaTypeNovel) {
-						diag[canonicalTracker] = "unsupported_media_type"
-						continue
-					}
-				} else if !desc.Capabilities.SupportsMediaType(mt) {
-					diag[canonicalTracker] = "unsupported_media_type"
-					continue
-				}
+		canonicalTracker, supported, reason := resolveTrackerIntake(reg, tracker, nil, "rating", kind, reading)
+		if !supported {
+			if reason != "unknown_tracker" {
+				diag[canonicalTracker] = reason
 			}
+			continue
 		}
 		targetID := "unmapped"
 		var explicitBinding *model.RatingGroup
@@ -329,7 +316,7 @@ func (s *Server) enqueueLibraryRatingWithDiagnostics(ctx context.Context, userID
 				}
 			}
 		}
-		if err := s.outboxRepo.Enqueue(ctx, task); err != nil {
+		if err := s.enqueueIntakeItem(ctx, task); err != nil {
 			return queued, diag, err
 		}
 		diag[strings.ToLower(strings.TrimSpace(tracker))] = "queued"

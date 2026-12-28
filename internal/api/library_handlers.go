@@ -13,7 +13,6 @@ import (
 
 	"github.com/dango-service/dango/internal/database"
 	"github.com/dango-service/dango/internal/model"
-	"github.com/dango-service/dango/internal/providers/contracts"
 	"github.com/dango-service/dango/internal/providers/policy"
 	"github.com/google/uuid"
 )
@@ -263,30 +262,13 @@ func (s *Server) handleLibraryItemUpdate(w http.ResponseWriter, r *http.Request)
 				return
 			}
 			seenTrackers := make(map[string]bool)
+			editCtx := ensureSyncRequestContext(r.Context(), correctionGroupID)
 			for _, auth := range trackers {
-				canonicalTracker := strings.ToLower(strings.TrimSpace(auth.Tracker))
-				targetID := sourceID
-				if reg != nil {
-					mod, ok := reg.GetTracker(canonicalTracker)
-					if !ok {
-						continue
-					}
-					desc := mod.Describe()
-					canonicalTracker = desc.ID
-					if !desc.Capabilities.SupportsManualEdits {
-						continue
-					}
-					if desc.Capabilities.RequiresClientID && strings.TrimSpace(auth.ClientID) == "" {
-						continue
-					}
-					if reading {
-						if !desc.Capabilities.SupportsMediaType(contracts.MediaTypeManga) && !desc.Capabilities.SupportsMediaType(contracts.MediaTypeNovel) {
-							continue
-						}
-					} else if !desc.Capabilities.SupportsMediaType(contracts.MediaTypeAnime) {
-						continue
-					}
+				canonicalTracker, supported, _ := resolveTrackerIntake(reg, auth.Tracker, &auth, "edit", "anime", reading)
+				if !supported {
+					continue
 				}
+				targetID := sourceID
 				baseMedia := "anime"
 				if reading {
 					baseMedia = "manga"
@@ -333,7 +315,7 @@ func (s *Server) handleLibraryItemUpdate(w http.ResponseWriter, r *http.Request)
 					writeError(w, http.StatusInternalServerError, "Could not save tracker correction")
 					return
 				}
-				if err := s.outboxRepo.Enqueue(r.Context(), task); err != nil {
+				if err := s.enqueueIntakeItem(editCtx, task); err != nil {
 					writeError(w, http.StatusInternalServerError, "Could not queue tracker correction")
 					return
 				}
