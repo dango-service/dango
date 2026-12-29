@@ -1129,9 +1129,12 @@ async function loadTimeline(preserveLoaded = false) {
       ? `<div class="timeline-retry-note">${item.status === "pending" ? `${escapeHtml(t("timeline_retry_note", "Attempt {attempt} of {max}", { attempt: Number(item.retryCount) + 1, max: item.maxRetries || "—" }))}${item.nextRetryAt ? ` · ${escapeHtml(t("timeline_scheduled", "Scheduled: {date}", { date: new Date(item.nextRetryAt).toLocaleString() }))}` : ""}. ` : ""}${escapeHtml(String(item.lastError).slice(0, 180))}</div>`
       : "";
 
-    const skippedNotes = (item.skippedNotes || []).map(note =>
-      `<div class="timeline-retry-note">${escapeHtml(String(note.tracker || '').toUpperCase())} · ${escapeHtml(t('timeline_not_applied', 'Not applied'))}: ${escapeHtml(note.reason)}</div>`
-    ).join('');
+    const skippedNotes = (item.skippedNotes || []).map(note => {
+      const reason = String(note.reason || '').trim();
+      const prefix = t('timeline_not_applied', 'Not applied');
+      const detail = !reason || reason.toLowerCase() === 'not applied' ? prefix : `${prefix}: ${reason}`;
+      return `<div class="timeline-retry-note">${escapeHtml(String(note.tracker || '').toUpperCase())} · ${escapeHtml(detail)}</div>`;
+    }).join('');
 
     card.innerHTML = `
       <div class="timeline-card-accent ${item.status}"></div>

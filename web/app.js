@@ -264,6 +264,7 @@ function closeLibraryEditModal() {
 }
 
 async function submitLibraryEdit() {
+  if (window.libraryEditSubmitting) return;
   const item = window.currentEditingLibraryItem;
   if (!item || !item.id) return;
 
@@ -282,14 +283,15 @@ async function submitLibraryEdit() {
   const scoreChanged = rawScore !== (item.score > 0 ? String(item.score) : "");
   const playbackChanged = progress !== (item.progress || 0) || status !== (item.status || "CURRENT").toUpperCase();
   const payload = {};
-  // Saving an unchanged item can still reconcile an earlier missed update.
-  // A rating-only edit must never submit a playback correction.
   if (!scoreChanged || playbackChanged) {
     payload.progress = progress;
     payload.status = status;
   }
-  if (scoreChanged || !playbackChanged && item.score > 0) payload.score = score;
+  if (scoreChanged) payload.score = score;
 
+  window.libraryEditSubmitting = true;
+  const submitBtn = typeof document.querySelector === "function" ? document.querySelector("#modal-library-edit button[type='submit'], #modal-library-edit .btn-primary") : null;
+  if (submitBtn) submitBtn.disabled = true;
   try {
     const res = await fetch(`/api/v1/library/${encodeURIComponent(item.id)}`, {
       method: "PUT",
@@ -314,6 +316,9 @@ async function submitLibraryEdit() {
     loadLibraryData();
   } catch (err) {
     showToast(t("library_update_error", "Could not update item: {error}", { error: err.message }), "error");
+  } finally {
+    window.libraryEditSubmitting = false;
+    if (submitBtn) submitBtn.disabled = false;
   }
 }
 

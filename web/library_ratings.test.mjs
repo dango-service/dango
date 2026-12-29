@@ -27,7 +27,7 @@ for (const fixture of [
   { previous: 7, input: '', expected: { score: 0 } },
   { previous: undefined, input: '0', expected: { score: 0 } },
   { previous: undefined, input: '7', progress: 8, expected: { progress: 8, status: 'PAUSED', score: 7 } },
-  { previous: 7, input: '7', expected: { progress: 6, status: 'PAUSED', score: 7 } },
+  { previous: 7, input: '7', expected: { progress: 6, status: 'PAUSED' } },
   { previous: 7, input: '7', progress: 8, expected: { progress: 8, status: 'PAUSED' } },
   { previous: 7, input: '8', status: 'REPEATING', expected: { score: 8 } },
   { previous: 7, input: '7', status: 'REPEATING', progress: 8, expected: { progress: 8, status: 'REPEATING' } },
@@ -35,7 +35,7 @@ for (const fixture of [
   { previous: 7, input: '7.55', invalid: true },
   { previous: 7, input: '-1', invalid: true },
   { previous: 7, input: 'invalid', invalid: true },
-  { previous: 7, input: '7', disabledCorrection: true, expected: { progress: 6, status: 'PAUSED', score: 7 } },
+  { previous: 7, input: '7', disabledCorrection: true, expected: { progress: 6, status: 'PAUSED' } },
 ]) {
   const requests = [];
   const toasts = [];

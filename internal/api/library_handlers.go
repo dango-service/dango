@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"strconv"
 	"strings"
@@ -192,7 +193,7 @@ func (s *Server) handleLibraryItemUpdate(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusBadRequest, "Score must be between 0 and 10 with at most one decimal place; use 0 to remove it")
 		return
 	}
-	if req.Score != nil {
+	if req.Score != nil && (existing.Score == nil || math.Abs(*existing.Score-*req.Score) > 1e-8) {
 		if err := s.validateLibraryRatingIdentity(existing); err != nil {
 			writeError(w, http.StatusConflict, err.Error())
 			return
@@ -331,7 +332,7 @@ func (s *Server) handleLibraryItemUpdate(w http.ResponseWriter, r *http.Request)
 		}
 	}
 	var ratingDiagnostics map[string]string
-	if req.Score != nil {
+	if req.Score != nil && (existing.Score == nil || math.Abs(*existing.Score-*req.Score) > 1e-8) {
 		ratingTrackers, diag, err := s.enqueueLibraryRatingWithDiagnostics(r.Context(), u.ID, existing, *req.Score, "library-rating", false)
 		if err != nil {
 			if errors.Is(err, errRatingIdentityConflict) {
@@ -363,7 +364,7 @@ func (s *Server) handleLibraryItemUpdate(w http.ResponseWriter, r *http.Request)
 	if len(ratingDiagnostics) > 0 {
 		resp["rating_diagnostics"] = ratingDiagnostics
 	}
-	if req.Score != nil {
+	if req.Score != nil && (existing.Score == nil || math.Abs(*existing.Score-*req.Score) > 1e-8) {
 		if conflicts, err := s.db.RatingConflicts(r.Context(), u.ID); err == nil {
 			resp["rating_conflicts"] = conflicts
 		}
