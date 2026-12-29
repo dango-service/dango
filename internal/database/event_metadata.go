@@ -26,6 +26,64 @@ type EventMetadata struct {
 
 const eventMetadataBatchSize = 500
 
+// SiblingResolution summarizes metadata already resolved by other outbox
+// events that share the same sync request_id.
+type SiblingResolution struct {
+	VideoFormat    string
+	TargetMediaIDs []string
+	InFlight       bool
+}
+
+// GetSiblingResolution loads video_format, resolved target_media_id values,
+// and whether any sibling event for the same request_id is still pending/processing.
+func (d *DB) GetSiblingResolution(ctx context.Context, eventID string) (*SiblingResolution, error) {
+	if d == nil || eventID == "" {
+		return nil, nil
+	}
+	rows, err := d.db.QueryContext(ctx, `
+		SELECT
+			COALESCE(vf.video_format, ''),
+			COALESCE(o.target_media_id, ''),
+			COALESCE(o.status, '')
+		FROM sync_event_requests self
+		JOIN sync_event_requests sib ON sib.request_id = self.request_id AND sib.event_id <> self.event_id
+		JOIN sync_outbox o ON o.id = sib.event_id
+		LEFT JOIN sync_video_formats vf ON vf.event_id = sib.event_id
+		WHERE self.event_id = ?`, eventID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	res := &SiblingResolution{}
+	seenIDs := make(map[string]struct{})
+	for rows.Next() {
+		var vf, targetID, status string
+		if err := rows.Scan(&vf, &targetID, &status); err != nil {
+			return nil, err
+		}
+		vf = strings.ToLower(strings.TrimSpace(vf))
+		if res.VideoFormat == "" && (vf == "movie" || vf == "series") {
+			res.VideoFormat = vf
+		}
+		targetID = strings.TrimSpace(targetID)
+		if targetID != "" {
+			if _, ok := seenIDs[targetID]; !ok {
+				seenIDs[targetID] = struct{}{}
+				res.TargetMediaIDs = append(res.TargetMediaIDs, targetID)
+			}
+		}
+		switch strings.ToLower(strings.TrimSpace(status)) {
+		case "pending", "processing":
+			res.InFlight = true
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return res, nil
+}
+
 // GetEventMetadata loads all side-table metadata for one event in a single LEFT JOIN query.
 func (d *DB) GetEventMetadata(ctx context.Context, eventID string) (*EventMetadata, error) {
 	if eventID == "" {

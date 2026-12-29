@@ -200,8 +200,25 @@ func (d *Dispatcher) ExecuteSync(ctx context.Context, client *gotrakt.Client, bi
 		return contracts.SyncResult{Status: contracts.SyncFailed, Message: "trakt dispatcher: client is required"}, errors.New("trakt dispatcher: client is required")
 	}
 	item := bridge.OutboxItemFromSyncRequest("trakt", binding.UserID, req)
+	var siblingRes *database.SiblingResolution
+	if item.MediaType == "anime" && item.VideoFormat == "" {
+		if d.db != nil && item.ID != "" {
+			if sr, err := d.db.GetSiblingResolution(ctx, item.ID); err == nil && sr != nil {
+				siblingRes = sr
+				if sr.VideoFormat == "series" || (sr.VideoFormat == "movie" && item.SeasonNumber == 1 && item.EpisodeNumber == 1) {
+					item.VideoFormat = sr.VideoFormat
+					if _, err := d.db.SQLDB().ExecContext(ctx, `INSERT INTO sync_video_formats(event_id,video_format) VALUES(?,?) ON CONFLICT(event_id) DO NOTHING`, item.ID, item.VideoFormat); err != nil {
+						return bridge.SyncResultFromError("", err)
+					}
+				}
+			}
+		}
+	}
 	if item.MediaType == "anime" && item.VideoFormat == "" && d.catalogSvc != nil {
 		candidates := []string{item.TargetMediaID, item.MediaItemID}
+		if siblingRes != nil && len(siblingRes.TargetMediaIDs) > 0 {
+			candidates = append(candidates, siblingRes.TargetMediaIDs...)
+		}
 		if mapped := resolution.CommunityMapping(d.mappingsSvc, item); mapped != nil {
 			if mapped.AniListID > 0 {
 				candidates = append(candidates, fmt.Sprintf("anilist:%d", mapped.AniListID))
@@ -228,7 +245,21 @@ func (d *Dispatcher) ExecuteSync(ctx context.Context, client *gotrakt.Client, bi
 			}
 		}
 	}
+	if item.MediaType == "anime" && item.VideoFormat == "" && item.SeasonNumber > 1 {
+		item.VideoFormat = "series"
+		if d.db != nil && item.ID != "" {
+			if _, err := d.db.SQLDB().ExecContext(ctx, `INSERT INTO sync_video_formats(event_id,video_format) VALUES(?,?) ON CONFLICT(event_id) DO NOTHING`, item.ID, item.VideoFormat); err != nil {
+				return bridge.SyncResultFromError("", err)
+			}
+		}
+	}
 	if item.MediaType == "anime" && item.VideoFormat == "" && strings.HasPrefix(item.IdempotencyKey, model.DirectVideoKeyPrefix) {
+		if siblingRes != nil && siblingRes.InFlight && item.RetryCount < 2 {
+			return bridge.SyncResultFromError("", &contracts.RateLimitError{
+				Delay: 3 * time.Second,
+				Err:   errors.New("waiting for sibling tracker resolution"),
+			})
+		}
 		err := resolution.CreateEpisodeMappingReview(ctx, d.db, item, "trakt")
 		if err == nil {
 			err = fmt.Errorf("%w: choose movie or series for this anime", resolution.ErrNeedsReview)
