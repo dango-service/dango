@@ -1,3 +1,4 @@
+window.currentLibraryType = "anime";
 window.currentLibraryStatus = "ALL";
 window.currentLibrarySearch = "";
 window.currentLibrarySort = "last_watched_desc";

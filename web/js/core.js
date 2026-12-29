@@ -58,8 +58,6 @@ if (typeof window !== "undefined") {
   window.escapeHtml = escapeHtml;
   window.escapeHTML = escapeHtml;
   window.togglePasswordVisibility = togglePasswordVisibility;
-  window.toggleUserStatus = toggleUserStatus;
-  window.deleteUserProfile = deleteUserProfile;
 }
 
 let currentOAuthStates = {

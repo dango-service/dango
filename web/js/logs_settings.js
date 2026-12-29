@@ -832,6 +832,7 @@ async function toggleUserStatus(username, enable) {
     showToast("Error updating access status: " + err.message, "error");
   }
 }
+if (typeof window !== "undefined") window.toggleUserStatus = toggleUserStatus;
 
 async function resetUserProfilePassword(username) {
   const ok = await showConfirmModal({
@@ -902,6 +903,7 @@ async function deleteUserProfile(username) {
     showToast("Error deleting profile: " + err.message, "error");
   }
 }
+if (typeof window !== "undefined") window.deleteUserProfile = deleteUserProfile;
 
 function openCurrentUserEditModal() {
   const u = window.currentUser ? window.currentUser.username : "admin";

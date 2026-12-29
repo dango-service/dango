@@ -756,4 +756,3 @@ async function disconnectProfileTracker(profile, tracker) {
    MEDIA LIBRARIES MODULE (ANIME / SHOWS / READING)
    ========================================================================= */
 
-window.currentLibraryType = "anime";
