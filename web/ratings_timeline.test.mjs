@@ -1,9 +1,10 @@
 // Run with: node web/ratings_timeline.test.mjs
+import { loadAppSource } from './test_app_source.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
-const source = await readFile(new URL('./app.js', import.meta.url), 'utf8');
+const source = await loadAppSource('web');
 const timeline = source.slice(source.indexOf('async function loadTimeline('), source.indexOf('async function loadOlderTimeline('));
 for (const grouped of [true, false]) {
   const cards = [];

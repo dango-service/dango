@@ -7,13 +7,13 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"strconv"
 	"strings"
 
 	"github.com/dango-service/dango/internal/database"
 	"github.com/dango-service/dango/internal/model"
-	"github.com/dango-service/dango/internal/providers/contracts"
 	"github.com/dango-service/dango/internal/providers/policy"
 	"github.com/google/uuid"
 )
@@ -193,7 +193,7 @@ func (s *Server) handleLibraryItemUpdate(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusBadRequest, "Score must be between 0 and 10 with at most one decimal place; use 0 to remove it")
 		return
 	}
-	if req.Score != nil {
+	if req.Score != nil && (existing.Score == nil || math.Abs(*existing.Score-*req.Score) > 1e-8) {
 		if err := s.validateLibraryRatingIdentity(existing); err != nil {
 			writeError(w, http.StatusConflict, err.Error())
 			return
@@ -263,30 +263,13 @@ func (s *Server) handleLibraryItemUpdate(w http.ResponseWriter, r *http.Request)
 				return
 			}
 			seenTrackers := make(map[string]bool)
+			editCtx := ensureSyncRequestContext(r.Context(), correctionGroupID)
 			for _, auth := range trackers {
-				canonicalTracker := strings.ToLower(strings.TrimSpace(auth.Tracker))
-				targetID := sourceID
-				if reg != nil {
-					mod, ok := reg.GetTracker(canonicalTracker)
-					if !ok {
-						continue
-					}
-					desc := mod.Describe()
-					canonicalTracker = desc.ID
-					if !desc.Capabilities.SupportsManualEdits {
-						continue
-					}
-					if desc.Capabilities.RequiresClientID && strings.TrimSpace(auth.ClientID) == "" {
-						continue
-					}
-					if reading {
-						if !desc.Capabilities.SupportsMediaType(contracts.MediaTypeManga) && !desc.Capabilities.SupportsMediaType(contracts.MediaTypeNovel) {
-							continue
-						}
-					} else if !desc.Capabilities.SupportsMediaType(contracts.MediaTypeAnime) {
-						continue
-					}
+				canonicalTracker, supported, _ := resolveTrackerIntake(reg, auth.Tracker, &auth, "edit", "anime", reading)
+				if !supported {
+					continue
 				}
+				targetID := sourceID
 				baseMedia := "anime"
 				if reading {
 					baseMedia = "manga"
@@ -333,7 +316,7 @@ func (s *Server) handleLibraryItemUpdate(w http.ResponseWriter, r *http.Request)
 					writeError(w, http.StatusInternalServerError, "Could not save tracker correction")
 					return
 				}
-				if err := s.outboxRepo.Enqueue(r.Context(), task); err != nil {
+				if err := s.enqueueIntakeItem(editCtx, task); err != nil {
 					writeError(w, http.StatusInternalServerError, "Could not queue tracker correction")
 					return
 				}
@@ -349,7 +332,7 @@ func (s *Server) handleLibraryItemUpdate(w http.ResponseWriter, r *http.Request)
 		}
 	}
 	var ratingDiagnostics map[string]string
-	if req.Score != nil {
+	if req.Score != nil && (existing.Score == nil || math.Abs(*existing.Score-*req.Score) > 1e-8) {
 		ratingTrackers, diag, err := s.enqueueLibraryRatingWithDiagnostics(r.Context(), u.ID, existing, *req.Score, "library-rating", false)
 		if err != nil {
 			if errors.Is(err, errRatingIdentityConflict) {
@@ -381,7 +364,7 @@ func (s *Server) handleLibraryItemUpdate(w http.ResponseWriter, r *http.Request)
 	if len(ratingDiagnostics) > 0 {
 		resp["rating_diagnostics"] = ratingDiagnostics
 	}
-	if req.Score != nil {
+	if req.Score != nil && (existing.Score == nil || math.Abs(*existing.Score-*req.Score) > 1e-8) {
 		if conflicts, err := s.db.RatingConflicts(r.Context(), u.ID); err == nil {
 			resp["rating_conflicts"] = conflicts
 		}

@@ -1,8 +1,9 @@
+import { loadAppSource } from './test_app_source.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
-const source = await readFile(new URL('./app.js', import.meta.url), 'utf8');
+const source = await loadAppSource('web');
 const inspector = source.slice(source.indexOf('function payloadSourceLabel('), source.indexOf('async function retryModalPayloadEvent('));
 const elements = Object.fromEntries(['modal-payload-title', 'modal-payload-subtitle', 'modal-payload-code'].map(id => [id, { textContent: '' }]));
 const event = { id: 'reading-event', media_type: 'novel', series_title: 'I', media_title: 'Complete novel title', episode: 1,

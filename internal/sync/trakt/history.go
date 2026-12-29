@@ -12,6 +12,7 @@ import (
 	"github.com/dango-service/dango/internal/model"
 	"github.com/dango-service/dango/internal/outbox"
 	"github.com/dango-service/dango/internal/providers/contracts"
+	"github.com/dango-service/dango/internal/sync/historyutil"
 	gotrakt "github.com/dango-service/go-trakt"
 )
 
@@ -245,6 +246,7 @@ func (d *Dispatcher) dispatchHistoryWithinRangeWithRequest(ctx context.Context, 
 	if watchedAt.IsZero() {
 		watchedAt = time.Now().UTC()
 	}
+	var requestedEpisodes []database.TrackerEpisode
 	if item.MediaType == "movie" {
 		input.Movies = []*gotrakt.SyncMovie{{Title: item.SeriesTitle, IDs: ids, WatchedAt: watchedAt.Format(time.RFC3339Nano)}}
 	} else {
@@ -258,6 +260,7 @@ func (d *Dispatcher) dispatchHistoryWithinRangeWithRequest(ctx context.Context, 
 			if backfill && alreadyWatched[ep] && (historical || !autoRewatch || ep != currentEp) {
 				continue
 			}
+			requestedEpisodes = append(requestedEpisodes, ep)
 			episodes = append(episodes, &gotrakt.SyncEpisode{Number: ep.Number, WatchedAt: watchedAt.Format(time.RFC3339Nano)})
 		}
 		if len(episodes) == 0 {
@@ -265,8 +268,16 @@ func (d *Dispatcher) dispatchHistoryWithinRangeWithRequest(ctx context.Context, 
 		}
 		input.Shows = []*gotrakt.SyncShow{{Title: item.SeriesTitle, IDs: ids, Seasons: []*gotrakt.SyncSeason{{Number: season, Episodes: episodes}}}}
 	}
+	isMovie := item.MediaType == "movie"
 	result, _, err := client.Sync.AddHistory(ctx, input)
 	if err != nil {
+		if errors.Is(err, gotrakt.ErrConflict) {
+			if current, readErr := ReadHistory(ctx, client, item, scope); readErr == nil {
+				if superseded := historyutil.SupersedeConflict(true, current, requestedEpisodes, isMovie, "Trakt"); superseded != nil {
+					return superseded
+				}
+			}
+		}
 		return fmt.Errorf("trakt dispatcher: add reversible history: %w", err)
 	}
 	if result == nil || len(result.NotFound) > 0 && hasRejectedHistory(result.NotFound) {
@@ -278,13 +289,17 @@ func (d *Dispatcher) dispatchHistoryWithinRangeWithRequest(ctx context.Context, 
 		return fmt.Errorf("trakt dispatcher: verify added history: %w", err)
 	}
 	want := len(scope)
-	if backfill && item.MediaType != "movie" {
+	if backfill && !isMovie {
 		want = len(input.Shows[0].Seasons[0].Episodes)
 	}
-	if item.MediaType == "movie" {
+	if isMovie {
 		want = 1
 	}
-	if len(historyDifference(after.HistoryIDs, before.HistoryIDs)) != want || !historyContains(after.HistoryIDs, before.HistoryIDs) {
+	added := historyDifference(after.HistoryIDs, before.HistoryIDs)
+	if len(added) != want || !historyContains(after.HistoryIDs, before.HistoryIDs) {
+		if superseded := historyutil.SupersedeDeduplicated(len(added), before, after, requestedEpisodes, isMovie, "Trakt"); superseded != nil {
+			return superseded
+		}
 		return errors.New("Trakt history was not confirmed with exactly the requested individual plays")
 	}
 	after.Episodes = append([]database.TrackerEpisode(nil), scope...)
@@ -304,33 +319,6 @@ func hasRejectedHistory(rejected map[string]any) bool {
 	return false
 }
 
-func historyDifference(after, before []int64) []int64 {
-	seen := make(map[int64]bool, len(before))
-	for _, id := range before {
-		seen[id] = true
-	}
-	var added []int64
-	for _, id := range after {
-		if !seen[id] {
-			added = append(added, id)
-		}
-	}
-	return added
-}
-
-func historyContains(have, wanted []int64) bool {
-	seen := make(map[int64]bool, len(have))
-	for _, id := range have {
-		seen[id] = true
-	}
-	for _, id := range wanted {
-		if !seen[id] {
-			return false
-		}
-	}
-	return true
-}
-
-func sameHistory(left, right []int64) bool {
-	return len(left) == len(right) && historyContains(left, right)
-}
+func historyDifference(after, before []int64) []int64 { return historyutil.Difference(after, before) }
+func historyContains(have, wanted []int64) bool       { return historyutil.Contains(have, wanted) }
+func sameHistory(left, right []int64) bool            { return historyutil.SameIDs(left, right) }

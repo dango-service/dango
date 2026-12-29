@@ -1,9 +1,10 @@
 // Run with: node web/playback_timeline.test.mjs
+import { loadAppSource } from './test_app_source.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
-const source = await readFile(new URL('./app.js', import.meta.url), 'utf8');
+const source = await loadAppSource('web');
 const helpers = source.slice(source.indexOf('function isReadingEvent('), source.indexOf('function getTrackerURL('));
 const timeline = source.slice(source.indexOf('async function loadTimeline('), source.indexOf('async function loadOlderTimeline('));
 const catalogs = Object.fromEntries(await Promise.all(['en', 'es', 'ca'].map(async language => [language, JSON.parse(await readFile(new URL(`./locales/${language}.json`, import.meta.url), 'utf8'))])));
@@ -127,8 +128,13 @@ assert.deepEqual(rows(sharedCards[0]), [{ prop: `${catalogs.en.diff_started_at} 
   'identical dates must merge for the trackers that reported them without inventing a Simkl rating change');
 
 const videoOccurrence = { ...finish, series_title: 'Distinct playback', episode: 1, season: 1, rating_group: 'api-video-v1:occ:first' };
-const occurrenceCards = await render([videoOccurrence, { ...videoOccurrence, id: 'other-tracker', tracker: 'myanimelist' }, { ...videoOccurrence, id: 'second-play', rating_group: 'api-video-v1:occ:second' }], true, catalogs.en);
-assert.equal(occurrenceCards.length, 2, 'distinct plays of the same episode stay separate while their trackers group');
+const occurrenceCards = await render([
+  videoOccurrence,
+  { ...videoOccurrence, id: 'other-tracker', tracker: 'myanimelist' },
+  { ...videoOccurrence, id: 'trakt-tracker', tracker: 'trakt', video_format: 'series' },
+  { ...videoOccurrence, id: 'second-play', rating_group: 'api-video-v1:occ:second' },
+], true, catalogs.en);
+assert.equal(occurrenceCards.length, 2, 'distinct plays of the same episode stay separate while all trackers (including Trakt with inferred video_format) group');
 for (const [language, catalog] of Object.entries(catalogs)) {
   for (const field of ['started_at', 'finished_at', 'repeats', 'rewatching']) assert.ok(catalog[`diff_${field}`], `${language} must translate ${field}`);
   for (const events of [groupedEvents, [...groupedEvents].reverse()]) {
@@ -194,3 +200,16 @@ for (const catalog of Object.values(catalogs)) {
     assert.equal(cards.length, 2, 'distinct editions and rereads must retain separate activity cards');
   }
 }
+
+const sameRequestReading = await render([
+  { ...reading, id: 'req-mal', tracker: 'myanimelist', series_title: 'I Shall Master This Family', reading_epoch: '169b3213', request_id: 'req-ch241' },
+  { ...reading, id: 'req-ani', tracker: 'anilist', series_title: 'I Shall Master this Family!', reading_epoch: 'initial', request_id: 'req-ch241' },
+  { ...reading, id: 'req-err', tracker: 'simkl', status: 'dead', request_id: 'req-ch241' },
+], true, catalogs.en);
+assert.equal(sameRequestReading.length, 2, 'same request_id must group synced trackers even when reading_epoch and title differ, while keeping failed outcomes separate');
+
+const sameRequestVideo = await render([
+  { ...finish, id: 'req-trakt', tracker: 'trakt', video_format: 'series', year: 2022, request_id: 'req-vid1' },
+  { ...finish, id: 'req-simkl', tracker: 'simkl', video_format: '', year: 0, request_id: 'req-vid1' },
+], true, catalogs.en);
+assert.equal(sameRequestVideo.length, 1, 'same request_id must group video trackers even when video_format and year differ');

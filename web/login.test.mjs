@@ -1,3 +1,4 @@
+import { loadAppSource } from './test_app_source.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
@@ -80,7 +81,7 @@ test('a stalled request times out with a visible message and unlocks the button'
 });
 
 test('startup waits for authentication but not background settings and status requests', async () => {
-  const app = await readFile(new URL('./app.js', import.meta.url), 'utf8');
+  const app = await loadAppSource('web');
   const start = app.indexOf('document.addEventListener("DOMContentLoaded", async () => {');
   const end = app.indexOf('// Listen for OAuth completion', start);
   let startup, releaseAuth;

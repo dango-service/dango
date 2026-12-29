@@ -240,13 +240,13 @@ func TestLibraryScoreResubmitQueuesFreshRatingWithoutPlayback(t *testing.T) {
 		if err := json.Unmarshal(response.Body.Bytes(), &result); err != nil {
 			t.Fatal(err)
 		}
-		if result.Changed || !reflect.DeepEqual(result.Queued, []string{"anilist"}) {
-			t.Fatalf("resubmit should reconcile tracker even without local change: %+v", result)
+		if result.Changed || len(result.Queued) != 0 {
+			t.Fatalf("resubmitting an unchanged score should not queue duplicate rating events: %+v", result)
 		}
 	}
 	events, err := db.GetOutboxEvents(ctx, user.ID, 10, 0)
-	if err != nil || len(events) != 2 || events[0].IdempotencyKey == events[1].IdempotencyKey {
-		t.Fatalf("resubmit did not create a fresh reconciliation: %+v, %v", events, err)
+	if err != nil || len(events) != 0 {
+		t.Fatalf("resubmitting an unchanged score created duplicate events: %+v, %v", events, err)
 	}
 	for _, event := range events {
 		if event.MediaType != "rate_anime" || event.EpisodeNumber != 0 {

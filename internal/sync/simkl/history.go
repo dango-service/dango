@@ -13,6 +13,7 @@ import (
 	"github.com/dango-service/dango/internal/database"
 	"github.com/dango-service/dango/internal/model"
 	"github.com/dango-service/dango/internal/outbox"
+	"github.com/dango-service/dango/internal/sync/historyutil"
 	gosimkl "github.com/dango-service/go-simkl"
 )
 
@@ -169,6 +170,13 @@ func (d *Dispatcher) dispatchHistoryWithEpisodes(ctx context.Context, client *go
 		if err != nil {
 			return err
 		}
+		requested := make([]database.TrackerEpisode, 0, len(wanted))
+		for ep := range wanted {
+			requested = append(requested, ep)
+		}
+		if superseded := historyutil.SupersedeConflict(isSimklConflictError(writeErr), current, requested, item.MediaType == "movie", "Simkl"); superseded != nil {
+			return superseded
+		}
 		if !sameWatchState(current, before) {
 			return fmt.Errorf("Simkl history outcome is unconfirmed; no second write was attempted: %w", writeErr)
 		}
@@ -309,6 +317,18 @@ func sameSimklPendingTargetState(item *model.OutboxItem, explicit []model.Histor
 		}
 	}
 	return true
+}
+
+func isSimklConflictError(err error) bool {
+	var response *gosimkl.ErrorResponse
+	if !errors.As(err, &response) {
+		return false
+	}
+	status := response.Code
+	if response.Response != nil {
+		status = response.Response.StatusCode
+	}
+	return status == http.StatusConflict
 }
 
 func isSimklPremiumError(err error) bool {

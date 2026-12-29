@@ -1,9 +1,10 @@
+import { loadAppSourceSync } from './test_app_source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
 for (const folder of ['web']) {
-  const source=fs.readFileSync(new URL(`../${folder}/app.js`,import.meta.url),'utf8');
+  const source=loadAppSourceSync(folder);
   const html=fs.readFileSync(new URL(`../${folder}/index.html`,import.meta.url),'utf8');
   new vm.Script(source);
   for (const id of ['rule-allow-rollback','rule-mirror-series-in-anime','rule-strict-matching','routing-watchlist-panel','modal-import-config']) {

@@ -1,9 +1,10 @@
 // Run with: node web/review_queue.test.mjs
+import { loadAppSource } from './test_app_source.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
-const source = await readFile(new URL('./app.js', import.meta.url), 'utf8');
+const source = await loadAppSource('web');
 new vm.Script(source); // Parse the complete application, not just the test fragment.
 const queueFunction = source.slice(source.indexOf('async function loadReviewQueue()'), source.indexOf('async function approveReview('));
 

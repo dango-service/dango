@@ -314,17 +314,6 @@ func (d *Dispatcher) dispatchWithClient(ctx context.Context, client *gomal.Clien
 					return saveErr
 				}
 			}
-			if errors.Is(err, outbox.ErrSuperseded) && plan != nil && plan.Skip && before.Exists &&
-				item.EpisodeNumber == before.Progress && malPlaybackStatus(plan, true) == before.Status &&
-				(item.VolumeNumber == nil || *item.VolumeNumber == before.Volumes) {
-				observation, readErr := d.db.GetPlaybackObservation(ctx, item.ID)
-				if readErr != nil {
-					return readErr
-				}
-				if observation == nil {
-					return nil
-				}
-			}
 			return err
 		}
 		status, progress = malPlaybackStatus(plan, true), plan.Progress

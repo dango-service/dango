@@ -12,6 +12,7 @@ import (
 
 	"github.com/dango-service/dango/internal/database"
 	"github.com/dango-service/dango/internal/model"
+	"github.com/dango-service/dango/internal/outbox"
 	gotrakt "github.com/dango-service/go-trakt"
 )
 
@@ -200,5 +201,81 @@ func TestTraktSingleEpisodeRetryDestinationMismatch(t *testing.T) {
 	snapshot, _ := db.GetUndoSnapshot(ctx, item.ID)
 	if snapshot.TargetMediaID != "trakt:1234" {
 		t.Fatalf("snapshot target was modified: %s", snapshot.TargetMediaID)
+	}
+}
+
+func TestTraktBackfillDeduplicatedCurrentEpisodeSupersedesInsteadOfDLQ(t *testing.T) {
+	for _, tc := range []struct {
+		name           string
+		initialWatched []int
+		addStatus      int
+		wantSuperseded bool
+		wantErr        bool
+		wantSent       []int
+	}{
+		{name: "already_watched_deduplicated", initialWatched: []int{1, 2, 3}, addStatus: http.StatusOK, wantSuperseded: true, wantSent: []int{3}},
+		{name: "already_watched_conflict", initialWatched: []int{1, 2, 3}, addStatus: http.StatusConflict, wantSuperseded: true, wantSent: []int{3}},
+		{name: "missing_current_ignored_still_fails", initialWatched: []int{1, 2}, addStatus: http.StatusOK, wantErr: true, wantSent: []int{3}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			db, err := database.Open(filepath.Join(t.TempDir(), "dedup.db"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer db.Close()
+			ctx := context.Background()
+			_ = db.CreateUser(ctx, &model.User{ID: "u1", Username: "u1", PasswordHash: "fixture"})
+			var plays []*gotrakt.HistoryItem
+			for i, ep := range tc.initialWatched {
+				plays = append(plays, &gotrakt.HistoryItem{
+					ID:      int64(50 + i),
+					Show:    &gotrakt.Show{IDs: gotrakt.IDs{Trakt: 1234}},
+					Episode: &gotrakt.Episode{Season: 1, Number: ep},
+				})
+			}
+			var sent []int
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				switch {
+				case r.Method == http.MethodGet && r.URL.Path == "/sync/history/shows/1234":
+					_ = json.NewEncoder(w).Encode(plays)
+				case r.Method == http.MethodPost && r.URL.Path == "/sync/history":
+					var input gotrakt.SyncItems
+					if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+						t.Error(err)
+					}
+					for _, show := range input.Shows {
+						for _, season := range show.Seasons {
+							for _, ep := range season.Episodes {
+								sent = append(sent, ep.Number)
+							}
+						}
+					}
+					if tc.addStatus != http.StatusOK {
+						w.WriteHeader(tc.addStatus)
+						_, _ = w.Write([]byte(`{"error":"conflict"}`))
+						return
+					}
+					_, _ = w.Write([]byte(`{"added":{"episodes":0},"not_found":{"episodes":[]}}`))
+				default:
+					t.Errorf("unexpected request: %s %s", r.Method, r.URL)
+					http.NotFound(w, r)
+				}
+			}))
+			defer server.Close()
+			client := gotrakt.NewClient("client", gotrakt.WithToken("token"), gotrakt.WithHTTPClient(server.Client()), gotrakt.WithBaseURL(server.URL))
+			d := NewDispatcher(db, nil, server.Client())
+			item := &model.OutboxItem{ID: "ev-dedup", UserID: "u1", MediaType: "show", TargetMediaID: "trakt:1234", SeasonNumber: 1, EpisodeNumber: 3}
+			err = d.dispatchHistory(ctx, client, item, gotrakt.IDs{Trakt: 1234}, true)
+			if !reflect.DeepEqual(sent, tc.wantSent) {
+				t.Fatalf("sent episodes=%v, want %v", sent, tc.wantSent)
+			}
+			if tc.wantSuperseded && !errors.Is(err, outbox.ErrSuperseded) {
+				t.Fatalf("expected ErrSuperseded, got %v", err)
+			}
+			if tc.wantErr && (err == nil || errors.Is(err, outbox.ErrSuperseded)) {
+				t.Fatalf("expected hard error, got %v", err)
+			}
+		})
 	}
 }

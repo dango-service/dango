@@ -1,9 +1,10 @@
 // Run with: node web/library_edit.test.mjs
+import { loadAppSource } from './test_app_source.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
-const source = await readFile(new URL('./app.js', import.meta.url), 'utf8');
+const source = await loadAppSource('web');
 const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
 new vm.Script(source);
 assert.doesNotMatch(html, /openWatchlistModal|closeWatchlistModal|submitWatchlistAdd|modal-watchlist-add|watchlist-add-form|Add to Watchlist/);

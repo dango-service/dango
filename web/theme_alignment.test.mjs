@@ -1,5 +1,6 @@
 // Run with: node web/theme_alignment.test.mjs
 // Optional visual/layout check: node web/theme_alignment.test.mjs --browser
+import { loadAppSource } from './test_app_source.mjs';
 import assert from 'node:assert/strict';
 import { readFile, mkdtemp, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -9,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
 
-const source = await readFile(new URL('./app.js', import.meta.url), 'utf8');
+const source = await loadAppSource('web');
 const css = await readFile(new URL('./style.css', import.meta.url), 'utf8');
 const themeCode = source.slice(source.indexOf('const THEMES_ORDER = ['), source.indexOf('document.addEventListener("DOMContentLoaded"'));
 assert.ok(themeCode.includes('function applyTheme('));

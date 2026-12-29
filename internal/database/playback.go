@@ -101,6 +101,15 @@ func (d *DB) GetVideoFormat(ctx context.Context, eventID string) (string, error)
 	return format, err
 }
 
+func (d *DB) GetEventRequestID(ctx context.Context, eventID string) (string, error) {
+	var requestID string
+	err := d.db.QueryRowContext(ctx, `SELECT request_id FROM sync_event_requests WHERE event_id=?`, eventID).Scan(&requestID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return requestID, err
+}
+
 func (d *DB) GetVideoOccurrenceReceivedAt(ctx context.Context, userID, key string) (*time.Time, error) {
 	var raw string
 	err := d.db.QueryRowContext(ctx, `SELECT received_at FROM sync_video_occurrences WHERE idempotency_key=? AND user_id=?`, key, userID).Scan(&raw)

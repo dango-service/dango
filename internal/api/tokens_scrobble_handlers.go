@@ -780,6 +780,8 @@ func (s *Server) handleScrobble(w http.ResponseWriter, r *http.Request) {
 			occurrenceTime = *previous
 		}
 	}
+	syncRequestID := occurrenceKey
+	enqueueCtx := ensureSyncRequestContext(r.Context(), syncRequestID)
 	for _, trk := range targetTrackers {
 		targetID := mediaItemID
 		mappedTargetID := false
@@ -862,7 +864,7 @@ func (s *Server) handleScrobble(w http.ResponseWriter, r *http.Request) {
 				continue
 			}
 		}
-		if result, err := s.outboxRepo.EnqueueDetailed(r.Context(), item); err == nil {
+		if result, err := s.enqueueIntakeItemDetailed(enqueueCtx, item); err == nil {
 			trackerResults[trk] = result.State
 			if result.Queued {
 				if tokenHash != "" {

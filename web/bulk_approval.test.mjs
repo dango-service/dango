@@ -1,9 +1,10 @@
+import { loadAppSource } from './test_app_source.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
 for (const folder of ['web']) {
-  const source = await readFile(new URL(`../${folder}/app.js`, import.meta.url), 'utf8');
+  const source = await loadAppSource(folder);
   const handler = source.slice(source.indexOf('async function approveAllReviews()'), source.indexOf('async function rejectReview('));
   for (const fixture of [
     { status: 'ok', count: 2, resumed_count: 2, severity: 'success' },

@@ -427,6 +427,11 @@ func (r *Repository) EnqueueWithResult(ctx context.Context, item *model.OutboxIt
 			return false, fmt.Errorf("outbox: save video format: %w", err)
 		}
 	}
+	if syncReqID := model.SyncRequestIDFromContext(ctx); syncReqID != "" {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO sync_event_requests(event_id, request_id) VALUES (?, ?) ON CONFLICT(event_id) DO NOTHING`, item.ID, syncReqID); err != nil {
+			return false, fmt.Errorf("outbox: save request id: %w", err)
+		}
+	}
 	if err := tx.Commit(); err != nil {
 		return false, err
 	}

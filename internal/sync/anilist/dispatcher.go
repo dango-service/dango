@@ -250,15 +250,6 @@ func (d *Dispatcher) dispatchWithClient(ctx context.Context, client *anilist.Cli
 			if e := d.db.SaveEventStates(ctx, item.ID, before, before); e != nil {
 				return e
 			}
-			if plan != nil && before.Exists && plan.Status == before.Status && item.EpisodeNumber == before.Progress && (item.VolumeNumber == nil || *item.VolumeNumber == before.Volumes) {
-				obs, e := d.db.GetPlaybackObservation(ctx, item.ID)
-				if e != nil {
-					return e
-				}
-				if obs == nil {
-					return nil
-				}
-			}
 		}
 		return err
 	}
