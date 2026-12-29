@@ -159,15 +159,20 @@ function renderModalPayloadContent() {
     if (isGrouped) {
       trackerTabs.style.display = "flex";
       let tabsHtml = modalPayloadEvents.map((ev, idx) => {
-        const trkName = (ev.tracker || "TRACKER").toUpperCase();
-        const trkIcon = ev.tracker === "mal" ? Icons.mal : (ev.tracker === "anilist" ? Icons.anilist : "");
-        const tid = ev.target_media_id || (ev.tracker === "anilist" ? ev.anilist_id : ev.mal_id) || "unmapped";
+        const trkKey = String(ev.tracker || "tracker").toLowerCase();
+        const trkName = trkKey.toUpperCase();
+        const trkIcon = (trkKey === "mal" || trkKey === "myanimelist") ? Icons.mal
+          : (trkKey === "anilist" ? Icons.anilist
+            : (trkKey === "simkl" ? Icons.simkl
+              : (trkKey === "trakt" ? Icons.trakt : "")));
+        const rawTid = ev.target_media_id || (trkKey === "anilist" ? ev.anilist_id : ev.mal_id) || "unmapped";
+        const shortTid = String(rawTid).replace(/^[a-z]+:/i, "");
         const isAct = modalPayloadActiveIndex === idx ? "active" : "";
         const statIcon = ev.status === "completed" ? "[OK]" : (ev.status === "dead" ? "[X]" : "[-]");
         const epTag = ev.episode ? ` - ${isReadingEvent(ev) ? "Ch." : "E"}${ev.episode}` : "";
         const displayUser = ev.username || ev.user || ev.user_id;
         const userTag = (window.adminSelectedUserScope === "all" && displayUser && displayUser !== "admin") ? ` (@${escapeHtml(displayUser)})` : "";
-        return `<button type="button" class="tracker-tab-pill ${isAct}" onclick="selectModalTracker(${idx})" style="display:inline-flex;align-items:center;gap:0.35rem;">${trkIcon} ${statIcon} ${trkName} (#${tid})${epTag}${userTag}</button>`;
+        return `<button type="button" class="tracker-tab-pill ${isAct}" onclick="selectModalTracker(${idx})" style="display:inline-flex;align-items:center;gap:0.35rem;">${trkIcon} ${statIcon} ${escapeHtml(trkName)} (#${escapeHtml(shortTid)})${epTag}${userTag}</button>`;
       }).join("");
 
       // All tab
@@ -198,7 +203,7 @@ function renderModalPayloadContent() {
       </div>
       <div class="modal-meta-card">
         <div class="modal-meta-label">Target Media ID</div>
-        <div class="modal-meta-value">${modalPayloadActiveIndex === -1 ? `${modalPayloadEvents.length} targets` : `#${targetId}`}</div>
+        <div class="modal-meta-value">${modalPayloadActiveIndex === -1 ? `${modalPayloadEvents.length} targets` : `#${escapeHtml(String(targetId).replace(/^[a-z]+:/i, ""))}`}</div>
       </div>
       <div class="modal-meta-card">
         <div class="modal-meta-label">Source Media ID</div>
@@ -906,15 +911,6 @@ async function loadTimeline(preserveLoaded = false) {
           return `<a href="${escapeHtml(t.trackerUrl)}" target="_blank" rel="noopener noreferrer" class="${badgeClass}">${icon} <span>${escapeHtml(resolvedName)}</span> ↗</a>`;
         }).join(" ");
 
-        const mappingBadgesHtml = g.trackers.filter(t => t.targetId && t.targetId !== "unmapped" && !t.targetId.endsWith(":unmapped")).map(t => {
-          const displayTag = t.targetId.includes(":") ? t.targetId : `${t.tracker}:${t.targetId}`;
-          const mappingURL = t.trackerUrl || getTrackerURL(t.tracker, t.targetId, g.isManga, g.title, g.mediaType);
-          if (!mappingURL) {
-            return `<span class="badge-mapping"># ${escapeHtml(displayTag)}</span>`;
-          }
-          return `<a class="badge-mapping" href="${escapeHtml(mappingURL)}" target="_blank" rel="noopener noreferrer" title="Open ${escapeHtml(displayTag)} in ${escapeHtml(t.tracker)}"># ${escapeHtml(displayTag)}</a>`;
-        }).join(" ");
-
         const isManga = g.isManga;
         const formatLabel = g.mediaType?.startsWith("rate_") ? t("timeline_rating", "RATING") : g.mediaType?.startsWith("plan_") ? (isManga ? t("timeline_plan_read", "PLAN TO READ") : t("timeline_plan_watch", "PLAN TO WATCH")) : isManga
           ? t("timeline_chapter", "CHAPTER {number}", { number: g.chapter ?? g.episode }) + (g.volume ? ` (Vol. ${g.volume})` : "")
@@ -954,7 +950,6 @@ async function loadTimeline(preserveLoaded = false) {
           format: formatLabel,
           state: stateLabel,
           trackerBadgesHtml: trackerBadgesHtml,
-          mappingBadgesHtml: mappingBadgesHtml,
           diffs: g.diffs
         });
       });
@@ -1016,11 +1011,6 @@ async function loadTimeline(preserveLoaded = false) {
         const trackerBadgesHtml = (hasTarget && trackerUrl)
           ? `<a href="${escapeHtml(trackerUrl)}" target="_blank" rel="noopener noreferrer" class="${badgeClass}">${icon} <span>${escapeHtml(resolvedTrackerName)}</span> ↗</a>`
           : `<span class="${badgeClass}" title="Catalog match pending">${icon} <span>${escapeHtml(resolvedTrackerName)}</span></span>`;
-        const mappingBadgesHtml = hasTarget
-          ? (trackerUrl
-            ? `<a class="badge-mapping" href="${escapeHtml(trackerUrl)}" target="_blank" rel="noopener noreferrer" title="Open ${escapeHtml(ev.tracker)} mapping"># ${escapeHtml(targetId)}</a>`
-            : `<span class="badge-mapping"># ${escapeHtml(targetId)}</span>`)
-          : "";
 
         const formatLabel = String(ev.media_type || "").startsWith("rate_") ? t("timeline_rating", "RATING") : String(ev.media_type || "").startsWith("plan_") ? (isManga ? t("timeline_plan_read", "PLAN TO READ") : t("timeline_plan_watch", "PLAN TO WATCH")) : isManga
           ? t("timeline_chapter", "CHAPTER {number}", { number: ev.progress_chapter ?? (ev.episode || 1) }) + (ev.progress_volume ? ` (Vol. ${ev.progress_volume})` : "")
@@ -1057,7 +1047,6 @@ async function loadTimeline(preserveLoaded = false) {
           format: formatLabel,
           state: stateLabel,
           trackerBadgesHtml: trackerBadgesHtml,
-          mappingBadgesHtml: mappingBadgesHtml,
           diffs: buildScrobbleDiffs(ev, isDone)
         });
       });
@@ -1162,7 +1151,6 @@ async function loadTimeline(preserveLoaded = false) {
             ${item.trackerBadgesHtml}
             <span class="${item.source === "Silo" ? "badge-silo" : "badge-plex"}">${item.source === "Plex" ? Icons.plex : item.source === "Silo" ? Icons.silo : ""} ${escapeHtml(item.source || "Plex")}</span>
             <span class="conn-user-pill" style="font-size: 0.7rem; padding: 0.15rem 0.45rem;">@${escapeHtml(badgeUser)}</span>
-            ${item.mappingBadgesHtml}
             <span class="timeline-time">${item.date}</span>
           </div>
           <div class="timeline-tags-row">
