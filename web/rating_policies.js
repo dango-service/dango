@@ -235,9 +235,35 @@
       </tr>`;
     }).join('');
   }
+  function snapshotRatingDrafts(root) {
+    const drafts = new Map();
+    root?.querySelectorAll?.('[data-rating-event]').forEach(row => {
+      const id = row.dataset.ratingEvent;
+      if (!id) return;
+      drafts.set(id, {
+        score: row.querySelector('[name="choice_score"]')?.value,
+        remember: Boolean(row.querySelector('[name="remember"]')?.checked),
+      });
+    });
+    return drafts;
+  }
+  function restoreRatingDrafts(root, drafts) {
+    if (!drafts?.size) return;
+    root?.querySelectorAll?.('[data-rating-event]').forEach(row => {
+      const draft = drafts.get(row.dataset.ratingEvent);
+      if (!draft) return;
+      const scoreInput = row.querySelector('[name="choice_score"]');
+      if (scoreInput && draft.score !== undefined) scoreInput.value = draft.score;
+      const rememberInput = row.querySelector('[name="remember"]');
+      if (rememberInput) rememberInput.checked = draft.remember;
+    });
+  }
   function renderChoiceModal(conflicts) {
     const root = document.getElementById('rating-choice-body'); if (!root) return;
-    root.innerHTML = `<p>${esc(label('shared'))}</p>${choiceRows(conflicts)}`; bind(root);
+    const drafts = snapshotRatingDrafts(root);
+    root.innerHTML = `<p>${esc(label('shared'))}</p>${choiceRows(conflicts)}`;
+    restoreRatingDrafts(root, drafts);
+    bind(root);
   }
   window.openRatingChoiceDialog = async conflicts => {
     if (!conflicts?.length) return;
@@ -246,11 +272,13 @@
   };
   window.loadRatingConflictPanel = async () => {
     const root = document.getElementById('rating-conflict-panel'); if (!root) return;
+    const drafts = snapshotRatingDrafts(root);
     try {
       const value = await request('/api/v1/rating-conflicts');
       const count = Array.isArray(value.conflicts) ? value.conflicts.length : 0;
       window.ratingConflictCount = count;
       root.innerHTML = count ? choiceTableRows(value.conflicts) : '';
+      restoreRatingDrafts(root, drafts);
       root.hidden = !count || window.currentReviewFilter === 'matches';
       bind(root);
       if (typeof window.updateReviewFilterCounts === 'function') window.updateReviewFilterCounts();
