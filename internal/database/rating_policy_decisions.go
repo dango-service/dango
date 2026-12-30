@@ -455,7 +455,11 @@ func (d *DB) ResolveRatingConflict(ctx context.Context, user, event string, scor
 		if err != nil {
 			return err
 		}
-		if _, err := tx.ExecContext(ctx, `UPDATE rating_groups SET manual_score=?,revision=? WHERE id=? AND user_id=?`, score, remembered.Revision, group, user); err != nil {
+		var manualScore any = score
+		if remembered.ManualScore != nil {
+			manualScore = *remembered.ManualScore
+		}
+		if _, err := tx.ExecContext(ctx, `UPDATE rating_groups SET manual_score=?,revision=? WHERE id=? AND user_id=?`, manualScore, remembered.Revision, group, user); err != nil {
 			return err
 		}
 		if _, err := tx.ExecContext(ctx, `INSERT INTO rating_policy_settings(user_id,scope,scope_key,policy) VALUES(?,'group',?,?) ON CONFLICT(user_id,scope,scope_key) DO UPDATE SET policy=excluded.policy`, user, group, string(raw)); err != nil {
@@ -465,7 +469,7 @@ func (d *DB) ResolveRatingConflict(ctx context.Context, user, event string, scor
 	status, queueStatus := "approved", "pending"
 	if !accept {
 		status = "rejected"
-		queueStatus = "review_rejected"
+		queueStatus = "superseded"
 	}
 	if _, err := tx.ExecContext(ctx, `UPDATE rating_policy_events SET state=?,desired=?,fingerprint=? WHERE event_id=?`, status, score, fingerprint, event); err != nil {
 		return err
