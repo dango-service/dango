@@ -16,6 +16,7 @@ import (
 	"github.com/dango-service/dango/internal/mappings"
 	"github.com/dango-service/dango/internal/model"
 	"github.com/dango-service/dango/internal/outbox"
+	"github.com/dango-service/dango/internal/sync/resolution"
 	"github.com/google/uuid"
 )
 
@@ -491,7 +492,7 @@ func (s *Server) handleScrobble(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnprocessableEntity, "Movie playback requires season 1 and episode 1")
 		return
 	}
-	if isExplicitVideo && videoFormat != "movie" && episode <= 0 {
+	if isExplicitVideo && videoFormat != "movie" && (episode < 0 || (episode == 0 && mediaType != "anime")) {
 		writeError(w, http.StatusUnprocessableEntity, "Episode number must be at least 1 for series playback")
 		return
 	}
@@ -812,6 +813,38 @@ func (s *Server) handleScrobble(w http.ResponseWriter, r *http.Request) {
 	}
 	syncRequestID := occurrenceKey
 	enqueueCtx := ensureSyncRequestContext(r.Context(), syncRequestID)
+	if isExplicitVideo && videoFormat != "movie" && mediaType == "anime" && episode == 0 {
+		reviewCount := 0
+		for _, trk := range targetTrackers {
+			probe := &model.OutboxItem{
+				ID:            uuid.NewString(),
+				UserID:        u.ID,
+				Tracker:       trk,
+				MediaType:     mediaType,
+				MediaItemID:   mediaItemID,
+				SeriesTitle:   title,
+				Year:          req.Year,
+				SeasonNumber:  season,
+				EpisodeNumber: 0,
+				VideoFormat:   videoFormat,
+			}
+			if err := resolution.CreateEpisodeMappingReview(r.Context(), s.db, probe, trk); err != nil {
+				s.Log("WARN", fmt.Sprintf("Failed to create episode-0 review: user=%q title=%q tracker=%s err=%v", u.Username, title, trk, err))
+				continue
+			}
+			reviewCount++
+		}
+		s.Log("INFO", fmt.Sprintf("Scrobble episode 0 queued for review: user=%q title=%q media_item_id=%q season=%d reviews=%d", u.Username, title, mediaItemID, season, reviewCount))
+		writeJSON(w, http.StatusAccepted, map[string]any{
+			"status":  "review_required",
+			"reason":  "episode_zero_requires_review",
+			"queued":  reviewCount,
+			"title":   title,
+			"season":  season,
+			"episode": 0,
+		})
+		return
+	}
 	for _, trk := range targetTrackers {
 		targetID := mediaItemID
 		mappedTargetID := false
