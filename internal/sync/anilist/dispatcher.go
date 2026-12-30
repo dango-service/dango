@@ -439,6 +439,12 @@ func (d *Dispatcher) resolveMedia(ctx context.Context, client *anilist.Client, i
 			}
 			if err := resolution.ValidateReadingCandidate(ctx, d.db, item, "anilist", strconv.Itoa(resolved.ID), resolved.Title.Romaji, format, year); err != nil {
 				resolved, retErr = nil, err
+				return
+			}
+			if d.db != nil && item.ID != "" && strings.EqualFold(item.MediaType, "anime") {
+				if vf := database.NormalizeAnimeVideoFormat(format); vf == "series" || (vf == "movie" && item.SeasonNumber == 1 && item.EpisodeNumber == 1) {
+					_ = d.db.SaveEventVideoFormat(ctx, item.ID, vf)
+				}
 			}
 		}
 	}()

@@ -84,6 +84,33 @@ func (d *DB) GetSiblingResolution(ctx context.Context, eventID string) (*Sibling
 	return res, nil
 }
 
+// NormalizeAnimeVideoFormat maps provider format labels (e.g. TV, OVA, ONA, SPECIAL, MOVIE)
+// to Dango's canonical video_format values ("series" or "movie").
+func NormalizeAnimeVideoFormat(raw string) string {
+	switch strings.ToUpper(strings.TrimSpace(raw)) {
+	case "MOVIE":
+		return "movie"
+	case "TV", "TV_SHORT", "OVA", "ONA", "SPECIAL", "SERIES", "SHOW":
+		return "series"
+	default:
+		return ""
+	}
+}
+
+// SaveEventVideoFormat records a resolved video format ("movie" or "series")
+// for an event without overwriting an existing value.
+func (d *DB) SaveEventVideoFormat(ctx context.Context, eventID, format string) error {
+	if d == nil || eventID == "" {
+		return nil
+	}
+	vf := NormalizeAnimeVideoFormat(format)
+	if vf == "" {
+		return nil
+	}
+	_, err := d.db.ExecContext(ctx, `INSERT INTO sync_video_formats(event_id, video_format) VALUES(?, ?) ON CONFLICT(event_id) DO NOTHING`, eventID, vf)
+	return err
+}
+
 // GetEventMetadata loads all side-table metadata for one event in a single LEFT JOIN query.
 func (d *DB) GetEventMetadata(ctx context.Context, eventID string) (*EventMetadata, error) {
 	if eventID == "" {

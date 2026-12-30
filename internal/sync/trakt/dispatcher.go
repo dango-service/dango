@@ -207,7 +207,7 @@ func (d *Dispatcher) ExecuteSync(ctx context.Context, client *gotrakt.Client, bi
 				siblingRes = sr
 				if sr.VideoFormat == "series" || (sr.VideoFormat == "movie" && item.SeasonNumber == 1 && item.EpisodeNumber == 1) {
 					item.VideoFormat = sr.VideoFormat
-					if _, err := d.db.SQLDB().ExecContext(ctx, `INSERT INTO sync_video_formats(event_id,video_format) VALUES(?,?) ON CONFLICT(event_id) DO NOTHING`, item.ID, item.VideoFormat); err != nil {
+					if err := d.db.SaveEventVideoFormat(ctx, item.ID, item.VideoFormat); err != nil {
 						return bridge.SyncResultFromError("", err)
 					}
 				}
@@ -245,12 +245,10 @@ func (d *Dispatcher) ExecuteSync(ctx context.Context, client *gotrakt.Client, bi
 			}
 		}
 	}
-	if item.MediaType == "anime" && item.VideoFormat == "" && item.SeasonNumber > 1 {
+	if item.MediaType == "anime" && item.VideoFormat == "" && (item.SeasonNumber != 1 || item.EpisodeNumber > 1) {
 		item.VideoFormat = "series"
-		if d.db != nil && item.ID != "" {
-			if _, err := d.db.SQLDB().ExecContext(ctx, `INSERT INTO sync_video_formats(event_id,video_format) VALUES(?,?) ON CONFLICT(event_id) DO NOTHING`, item.ID, item.VideoFormat); err != nil {
-				return bridge.SyncResultFromError("", err)
-			}
+		if err := d.db.SaveEventVideoFormat(ctx, item.ID, item.VideoFormat); err != nil {
+			return bridge.SyncResultFromError("", err)
 		}
 	}
 	if item.MediaType == "anime" && item.VideoFormat == "" && strings.HasPrefix(item.IdempotencyKey, model.DirectVideoKeyPrefix) {
