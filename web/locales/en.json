@@ -638,7 +638,7 @@
   "rp_requested": "Rating to send",
   "rp_accept": "Send this rating",
   "rp_reject": "Keep remote rating",
-  "rp_remember": "Remember as this group’s joint rating",
+  "rp_remember": "Remember for this group",
   "rp_no_groups": "No rating groups are known yet. You can create one by selecting the actual tracker entry and its library parts.",
   "rp_no_pending": "No pending rating choices.",
   "rp_scope": "General preferences → tracker exception → group exception. Group settings take precedence.",

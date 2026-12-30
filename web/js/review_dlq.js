@@ -22,9 +22,12 @@ window.updateReviewFilterCounts = function () {
   }
   const mode = window.currentReviewFilter || "all";
   const ratingsPanel = document.getElementById("rating-conflict-panel");
-  const matchesCard = document.getElementById("review-matches-card");
+  const matchesBody = document.getElementById("review-table-body");
   if (ratingsPanel) ratingsPanel.hidden = ratingsCount === 0 || mode === "matches";
-  if (matchesCard) matchesCard.style.display = mode === "ratings" ? "none" : "";
+  if (matchesBody) {
+    const showMatches = mode === "matches" || (mode === "all" && (matchesCount > 0 || ratingsCount === 0));
+    matchesBody.style.display = showMatches ? "" : "none";
+  }
   const btnApproveAll = document.getElementById("btn-approve-all-review");
   if (btnApproveAll && mode === "ratings") btnApproveAll.style.display = "none";
 };

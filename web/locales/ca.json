@@ -638,7 +638,7 @@
   "rp_requested": "Nota que s’enviarà",
   "rp_accept": "Envia aquesta nota",
   "rp_reject": "Conserva la nota remota",
-  "rp_remember": "Recorda-la com a nota conjunta d’aquesta agrupació",
+  "rp_remember": "Recordar per a aquest grup",
   "rp_no_groups": "Encara no es coneixen agrupacions. Pots crear-ne una triant la fitxa real del tracker i les parts de la biblioteca.",
   "rp_no_pending": "No hi ha valoracions pendents de decisió.",
   "rp_scope": "Preferències generals → excepció del tracker → excepció de l’agrupació. L’agrupació té prioritat.",

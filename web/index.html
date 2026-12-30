@@ -462,8 +462,6 @@
             <button type="button" class="btn-pill-toggle" data-review-filter="ratings" onclick="setReviewFilter('ratings')">Ratings <span id="review-count-ratings" class="review-filter-count">0</span></button>
           </div>
 
-          <section id="rating-conflict-panel" class="review-ratings-panel" hidden></section>
-
           <div class="table-card review-table-card" id="review-matches-card">
             <table class="review-table">
               <thead>
@@ -478,6 +476,9 @@
                   <th>Decision</th>
                 </tr>
               </thead>
+              <tbody id="rating-conflict-panel" class="review-ratings-tbody" hidden>
+                <!-- Populated dynamically -->
+              </tbody>
               <tbody id="review-table-body">
                 <!-- Populated dynamically -->
               </tbody>

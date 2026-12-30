@@ -189,6 +189,52 @@
       </article>`;
     }).join('');
   }
+  function choiceTableRows(conflicts) {
+    const isAdmin = window.currentUser?.role === 'admin';
+    const userLabel = window.currentUser?.username ? `@${window.currentUser.username}` : '';
+    return conflicts.map(c => {
+      const trackerKey = String(c.tracker || '').toLowerCase();
+      const icon = typeof Icons === 'object' && Icons?.[trackerKey] ? Icons[trackerKey] : '';
+      const userCell = isAdmin
+        ? `<td><span class="badge-user-pill">${esc(userLabel || 'admin')}</span></td>`
+        : '';
+      return `<tr class="review-row review-rating-row" data-rating-event="${esc(c.event_id)}">
+        ${userCell}
+        <td>
+          <div style="font-weight: 600; color: var(--text-primary);">${esc(c.title)}</div>
+          <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">${esc(label(`reason_${c.reason}`))}</div>
+        </td>
+        <td>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.4rem;">
+            <span class="badge rp-tracker-badge rp-tracker-${esc(trackerKey)}">${icon}<span>${esc(String(c.tracker || '').toUpperCase())}</span></span>
+            <code class="rp-target-pill">${esc(c.target_id)}</code>
+          </div>
+        </td>
+        <td>
+          <span class="rp-remote-pill"><strong>${esc(scoreText(c.remote))}</strong></span>
+          <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">${esc(label('remote'))}</div>
+        </td>
+        <td>
+          <input class="form-control rp-score-input" name="choice_score" type="number" min="0" max="10" step="0.1" value="${esc(c.requested)}" aria-label="${esc(label('requested'))}">
+        </td>
+        <td>
+          <label class="rp-remember-field" title="${esc(label('remember_hint'))}">
+            <input name="remember" type="checkbox">
+            <span>${esc(label('remember'))}</span>
+          </label>
+        </td>
+        <td>
+          <span class="status-badge pending" style="font-size: 0.7rem; padding: 0.2rem 0.5rem;">PENDING</span>
+        </td>
+        <td>
+          <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:nowrap;">
+            <button type="button" class="btn btn-sm btn-success" data-rp-action="accept">${esc(label('accept'))}</button>
+            <button type="button" class="btn btn-sm btn-danger" data-rp-action="reject">${esc(label('reject'))}</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
   function renderChoiceModal(conflicts) {
     const root = document.getElementById('rating-choice-body'); if (!root) return;
     root.innerHTML = `<p>${esc(label('shared'))}</p>${choiceRows(conflicts)}`; bind(root);
@@ -204,11 +250,15 @@
       const value = await request('/api/v1/rating-conflicts');
       const count = Array.isArray(value.conflicts) ? value.conflicts.length : 0;
       window.ratingConflictCount = count;
-      root.innerHTML = count ? choiceRows(value.conflicts) : '';
+      root.innerHTML = count ? choiceTableRows(value.conflicts) : '';
       root.hidden = !count || window.currentReviewFilter === 'matches';
       bind(root);
       if (typeof window.updateReviewFilterCounts === 'function') window.updateReviewFilterCounts();
-    } catch (error) { root.hidden = false; root.textContent = label('error', { error: error.message }); }
+    } catch (error) {
+      const cols = window.currentUser?.role === 'admin' ? 8 : 7;
+      root.hidden = false;
+      root.innerHTML = `<tr><td colspan="${cols}" style="color:var(--accent-red); padding:1rem;">${esc(label('error', { error: error.message }))}</td></tr>`;
+    }
   };
   window.loadRatingPolicies = async (force = false) => {
     const root = document.getElementById('rating-policies-settings'); if (!root) return;
