@@ -23,11 +23,25 @@ window.updateReviewFilterCounts = function () {
   const mode = window.currentReviewFilter || "all";
   const ratingsPanel = document.getElementById("rating-conflict-panel");
   const matchesBody = document.getElementById("review-table-body");
-  if (ratingsPanel) ratingsPanel.hidden = ratingsCount === 0 || mode === "matches";
+  if (ratingsPanel) {
+    ratingsPanel.hidden = mode === "matches" || (mode === "all" && ratingsCount === 0);
+    if (mode === "ratings" && ratingsCount === 0) {
+      const cols = window.currentUser?.role === "admin" ? 8 : 7;
+      ratingsPanel.innerHTML = `<tr><td colspan="${cols}" style="text-align:center; color: var(--text-muted); padding: 2rem;">No pending rating choices.</td></tr>`;
+    }
+  }
   if (matchesBody) {
     const showMatches = mode === "matches" || (mode === "all" && (matchesCount > 0 || ratingsCount === 0));
     matchesBody.style.display = showMatches ? "" : "none";
   }
+  const showingRatingsOnly = mode === "ratings" || (mode === "all" && ratingsCount > 0 && matchesCount === 0);
+  const showingMixed = mode === "all" && ratingsCount > 0 && matchesCount > 0;
+  const headers = showingRatingsOnly
+    ? ["Title", "Tracker", "Current", "New Rating", "Preference"]
+    : showingMixed
+      ? ["Item", "Target", "Current / Source", "Target / Value", "Option"]
+      : ["Source Series", "Candidate Match", "Source Range", "Target Range", "Target Season (optional)"];
+  ["th-review-col2", "th-review-col3", "th-review-col4", "th-review-col5", "th-review-col6"].forEach((id, i) => setText(id, headers[i]));
   const btnApproveAll = document.getElementById("btn-approve-all-review");
   if (btnApproveAll && mode === "ratings") btnApproveAll.style.display = "none";
 };
