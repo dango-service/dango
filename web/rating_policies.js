@@ -159,9 +159,35 @@
     window.DangoMobile?.settingsRendered();
   }
   function choiceRows(conflicts) {
-    return conflicts.map(c => `<article class="rp-group" data-rating-event="${esc(c.event_id)}"><h4>${esc(c.title)} · ${esc(c.tracker)}</h4><p><code>${esc(c.target_id)}</code> · ${esc(label(`reason_${c.reason}`))}</p>
-      <p>${esc(label('remote'))}: ${esc(scoreText(c.remote))}</p><label>${esc(label('requested'))}<input class="form-control" name="choice_score" type="number" min="0" max="10" step="0.1" value="${esc(c.requested)}"></label>
-      <label><input name="remember" type="checkbox"> ${esc(label('remember'))}</label><div class="rp-actions"><button type="button" class="btn btn-primary" data-rp-action="accept">${esc(label('accept'))}</button><button type="button" class="btn btn-secondary" data-rp-action="reject">${esc(label('reject'))}</button></div></article>`).join('');
+    return conflicts.map(c => {
+      const trackerKey = String(c.tracker || '').toLowerCase();
+      const icon = typeof Icons === 'object' && Icons?.[trackerKey] ? Icons[trackerKey] : '';
+      return `<article class="rp-group rp-choice-card" data-rating-event="${esc(c.event_id)}">
+        <div class="rp-choice-header">
+          <div class="rp-choice-title-wrap">
+            <h4>${esc(c.title)}</h4>
+            <span class="badge rp-tracker-badge rp-tracker-${esc(trackerKey)}">${icon}<span>${esc(String(c.tracker || '').toUpperCase())}</span></span>
+            <code class="rp-target-pill">${esc(c.target_id)}</code>
+          </div>
+          <span class="rp-remote-pill">${esc(label('remote'))}: <strong>${esc(scoreText(c.remote))}</strong></span>
+        </div>
+        <p class="rp-choice-reason">${esc(label(`reason_${c.reason}`))}</p>
+        <div class="rp-choice-controls">
+          <label class="rp-score-field">
+            <span>${esc(label('requested'))}</span>
+            <input class="form-control rp-score-input" name="choice_score" type="number" min="0" max="10" step="0.1" value="${esc(c.requested)}">
+          </label>
+          <label class="rp-remember-field">
+            <input name="remember" type="checkbox">
+            <span>${esc(label('remember'))}</span>
+          </label>
+          <div class="rp-actions rp-choice-actions">
+            <button type="button" class="btn btn-primary" data-rp-action="accept">${esc(label('accept'))}</button>
+            <button type="button" class="btn btn-secondary" data-rp-action="reject">${esc(label('reject'))}</button>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
   }
   function renderChoiceModal(conflicts) {
     const root = document.getElementById('rating-choice-body'); if (!root) return;

@@ -5274,6 +5274,26 @@ body.sidebar-open .sidebar-backdrop {
 .rp-group h4 { margin:0 0 .5rem; }
 .rp-group button,.rp-actions button { margin:.3rem .3rem .3rem 0; }
 .rp-actions { display:flex; flex-wrap:wrap; gap:.4rem; }
+.rp-choice-card { display:flex; flex-direction:column; gap:.75rem; background:rgba(255,255,255,.02); border-color:var(--border-default); border-radius:var(--radius-md, 10px); padding:1rem 1.15rem; }
+.rp-choice-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem .75rem; }
+.rp-choice-title-wrap { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; min-width:0; }
+.rp-choice-title-wrap h4 { margin:0; font-size:1rem; font-weight:600; }
+.rp-tracker-badge { display:inline-flex; align-items:center; gap:.3rem; font-size:.7rem; font-weight:700; letter-spacing:.03em; padding:.18rem .5rem; border-radius:999px; background:rgba(255,255,255,.08); color:var(--text-primary); }
+.rp-tracker-trakt { background:rgba(237,28,36,.16); color:#ff7b80; border:1px solid rgba(237,28,36,.35); }
+.rp-tracker-simkl { background:rgba(37,199,146,.16); color:#5fe3b6; border:1px solid rgba(37,199,146,.35); }
+.rp-tracker-myanimelist, .rp-tracker-mal { background:rgba(229,160,13,.16); color:#f7c95c; border:1px solid rgba(229,160,13,.35); }
+.rp-tracker-anilist { background:rgba(218,125,148,.16); color:#f2b6c4; border:1px solid rgba(218,125,148,.35); }
+.rp-target-pill { font-size:.75rem; padding:.12rem .45rem; border-radius:6px; background:rgba(255,255,255,.06); color:var(--text-secondary); }
+.rp-remote-pill { font-size:.82rem; color:var(--text-secondary); padding:.2rem .6rem; border-radius:999px; background:rgba(255,255,255,.05); border:1px solid var(--border-default); white-space:nowrap; }
+.rp-remote-pill strong { color:var(--text-primary); }
+.rp-choice-reason { margin:0; font-size:.85rem; color:var(--text-secondary); }
+.rp-choice-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem 1.25rem; padding-top:.25rem; border-top:1px solid rgba(255,255,255,.06); }
+.rp-score-field { display:inline-flex !important; flex-direction:row !important; align-items:center; gap:.5rem; font-size:.85rem; color:var(--text-secondary); margin:0; }
+.rp-score-input { width:84px !important; max-width:84px !important; text-align:center; font-weight:600; }
+.rp-remember-field { display:inline-flex !important; flex-direction:row !important; align-items:center; gap:.45rem; font-size:.85rem; color:var(--text-secondary); cursor:pointer; margin:0; }
+.rp-remember-field input[type="checkbox"] { width:16px; height:16px; margin:0; flex:0 0 auto; cursor:pointer; }
+.rp-choice-actions { margin-left:auto; display:flex; align-items:center; gap:.5rem; }
+.rp-choice-actions button { margin:0; }
 .rp-members { max-height:20rem; overflow:auto; padding:.75rem; margin:1rem 0; border:1px solid var(--border-default); }
 .rp-member { display:grid; grid-template-columns:auto minmax(0,1fr) 5rem; gap:.5rem; align-items:center; margin:.5rem 0; overflow-wrap:anywhere; }
 .rp-member small { display:block; color:var(--text-muted); }
