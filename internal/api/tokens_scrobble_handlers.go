@@ -553,6 +553,36 @@ func (s *Server) handleScrobble(w http.ResponseWriter, r *http.Request) {
 		volumeSource = "reader"
 	}
 
+	if !isReading && s.mappingsSvc != nil && s.mappingsSvc.IsLoaded() && req.Identifiers != nil {
+		animeIDs := map[string]any{}
+		screenIDs := map[string]any{}
+		for _, k := range []string{"anilist_id", "anilist", "al_id", "al", "mal_id", "mal", "myanimelist"} {
+			if v, ok := req.Identifiers[k]; ok && videoIdentifierString(v) != "" {
+				animeIDs[k] = v
+			}
+		}
+		for _, k := range []string{"tvdb_id", "tvdb", "tmdb_id", "tmdb", "imdb_id", "imdb"} {
+			if v, ok := req.Identifiers[k]; ok && videoIdentifierString(v) != "" {
+				screenIDs[k] = v
+			}
+		}
+		if len(animeIDs) > 0 && len(screenIDs) > 0 {
+			mappedAnime := s.mappingsSvc.ResolveForTypeWithSeason(title, mediaType, season, animeIDs)
+			mappedScreen := s.mappingsSvc.ResolveForTypeWithSeason(title, mediaType, season, screenIDs)
+			if mappedAnime != nil && mappedScreen != nil &&
+				((mappedAnime.AniListID > 0 && mappedScreen.AniListID > 0 && mappedAnime.AniListID != mappedScreen.AniListID) ||
+					(mappedAnime.MALID > 0 && mappedScreen.MALID > 0 && mappedAnime.MALID != mappedScreen.MALID)) {
+				s.Log("WARN", fmt.Sprintf("Scrobble mismatch: user=%q title=%q season=%d anime=(al:%d,mal:%d) conflicts with screen=(al:%d,mal:%d) delivery=%q",
+					u.Username, title, season, mappedAnime.AniListID, mappedAnime.MALID, mappedScreen.AniListID, mappedScreen.MALID, deliveryID))
+				writeJSON(w, http.StatusConflict, map[string]any{
+					"error":  "Conflicting catalog identifiers: anime ID and screen ID point to different works",
+					"reason": "identifier_mismatch",
+				})
+				return
+			}
+		}
+	}
+
 	// Cross-reference with community-mapping if loaded
 	var mappedEntry *mappings.Entry
 	if s.mappingsSvc != nil && s.mappingsSvc.IsLoaded() {
