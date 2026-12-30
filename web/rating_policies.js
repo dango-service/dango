@@ -11,7 +11,7 @@
     group_name: 'Group name', target: 'Native tracker ID', media: 'Media type', members: 'Related library entries and weights', manual: 'Group rating (0–10)', part: 'Selected source part',
     group_save: 'Save grouping', apply: 'Synchronize this group now', import_now: 'Import last observed rating', remote: 'Last observed remote rating', not_rated: 'Unrated',
     pending: 'Rating choices requiring confirmation', shared: 'These catalogs group the content differently. Choose the rating for each native entry.',
-    requested: 'Rating to send', accept: 'Send this rating', reject: 'Keep remote rating', remember: 'Remember as this group’s joint rating',
+    requested: 'Rating to send', accept: 'Send this rating', reject: 'Keep remote rating', remember: 'Remember decision for this group', remember_hint: 'On Send: saves the entered rating for this group. On Keep: saves the remote rating and stops asking to overwrite it.',
     no_groups: 'No rating groups are known yet. You can create one by selecting the actual tracker entry and its library parts.', no_pending: 'No pending rating choices.',
     scope: 'General preferences → tracker exception → group exception. Group settings take precedence.',
     conditional: 'This part shares a tracker entry with other parts.', customize: 'Ratings by tracker',
@@ -177,7 +177,7 @@
             <span>${esc(label('requested'))}</span>
             <input class="form-control rp-score-input" name="choice_score" type="number" min="0" max="10" step="0.1" value="${esc(c.requested)}">
           </label>
-          <label class="rp-remember-field">
+          <label class="rp-remember-field" title="${esc(label('remember_hint'))}">
             <input name="remember" type="checkbox">
             <span>${esc(label('remember'))}</span>
           </label>
@@ -202,9 +202,12 @@
     const root = document.getElementById('rating-conflict-panel'); if (!root) return;
     try {
       const value = await request('/api/v1/rating-conflicts');
-      root.hidden = !value.conflicts.length;
-      root.innerHTML = value.conflicts.length ? `<h2>${esc(label('pending'))}</h2>${choiceRows(value.conflicts)}` : '';
+      const count = Array.isArray(value.conflicts) ? value.conflicts.length : 0;
+      window.ratingConflictCount = count;
+      root.innerHTML = count ? choiceRows(value.conflicts) : '';
+      root.hidden = !count || window.currentReviewFilter === 'matches';
       bind(root);
+      if (typeof window.updateReviewFilterCounts === 'function') window.updateReviewFilterCounts();
     } catch (error) { root.hidden = false; root.textContent = label('error', { error: error.message }); }
   };
   window.loadRatingPolicies = async (force = false) => {

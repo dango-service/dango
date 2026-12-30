@@ -1,4 +1,41 @@
 // 4. Review Queue
+window.currentReviewFilter = "all";
+window.updateReviewFilterCounts = function () {
+  const matchesCount = Array.isArray(window.cachedReviewItems) ? window.cachedReviewItems.length : 0;
+  const ratingsCount = Number(window.ratingConflictCount) || 0;
+  const allCount = matchesCount + ratingsCount;
+  const setText = (id, value) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = String(value);
+  };
+  setText("review-count-all", allCount);
+  setText("review-count-matches", matchesCount);
+  setText("review-count-ratings", ratingsCount);
+  const badge = document.getElementById("sidebar-review-badge");
+  if (badge) {
+    if (allCount > 0) {
+      badge.textContent = String(allCount);
+      badge.style.display = "inline-block";
+    } else {
+      badge.style.display = "none";
+    }
+  }
+  const mode = window.currentReviewFilter || "all";
+  const ratingsPanel = document.getElementById("rating-conflict-panel");
+  const matchesCard = document.getElementById("review-matches-card");
+  if (ratingsPanel) ratingsPanel.hidden = ratingsCount === 0 || mode === "matches";
+  if (matchesCard) matchesCard.style.display = mode === "ratings" ? "none" : "";
+  const btnApproveAll = document.getElementById("btn-approve-all-review");
+  if (btnApproveAll && mode === "ratings") btnApproveAll.style.display = "none";
+};
+window.setReviewFilter = function (mode) {
+  window.currentReviewFilter = ["all", "matches", "ratings"].includes(mode) ? mode : "all";
+  document.querySelectorAll("[data-review-filter]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.reviewFilter === window.currentReviewFilter);
+  });
+  window.updateReviewFilterCounts();
+};
+
 async function loadReviewQueue() {
   if (typeof window.loadRatingConflictPanel === "function") window.loadRatingConflictPanel();
   try {
@@ -10,6 +47,7 @@ async function loadReviewQueue() {
     const res = await fetch("/api/v1/review");
     const items = await res.json();
     window.cachedReviewItems = items;
+    if (typeof window.updateReviewFilterCounts === "function") window.updateReviewFilterCounts();
     const tbody = document.getElementById("review-table-body");
     const badge = document.getElementById("sidebar-review-badge");
     const btnApproveAll = document.getElementById("btn-approve-all-review");

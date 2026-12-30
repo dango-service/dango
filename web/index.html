@@ -446,18 +446,25 @@
 
         <!-- 4. REVIEW QUEUE TAB -->
         <div id="tab-review" class="tab-pane" style="display: none;">
-          <section id="rating-conflict-panel" class="settings-group-card" hidden></section>
           <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
             <div>
-              <h1 class="page-title">Candidate Review Queue</h1>
-              <div class="page-subtitle">Catalog matches and episode mappings requiring confirmation</div>
+              <h1 class="page-title">Review</h1>
+              <div class="page-subtitle">Catalog matches, episode mappings, and rating choices requiring confirmation</div>
             </div>
             <div style="display: flex; align-items: center; gap: 0.6rem;">
               <button id="btn-approve-all-review" class="btn btn-sm btn-success" style="display: none;" onclick="approveAllReviews()">Approve All Pending</button>
             </div>
           </div>
 
-          <div class="table-card review-table-card">
+          <div class="review-filter-bar" role="tablist" aria-label="Filter review items by type">
+            <button type="button" class="btn-pill-toggle active" data-review-filter="all" onclick="setReviewFilter('all')">All <span id="review-count-all" class="review-filter-count">0</span></button>
+            <button type="button" class="btn-pill-toggle" data-review-filter="matches" onclick="setReviewFilter('matches')">Matches &amp; Episodes <span id="review-count-matches" class="review-filter-count">0</span></button>
+            <button type="button" class="btn-pill-toggle" data-review-filter="ratings" onclick="setReviewFilter('ratings')">Ratings <span id="review-count-ratings" class="review-filter-count">0</span></button>
+          </div>
+
+          <section id="rating-conflict-panel" class="review-ratings-panel" hidden></section>
+
+          <div class="table-card review-table-card" id="review-matches-card">
             <table class="review-table">
               <thead>
                 <tr>

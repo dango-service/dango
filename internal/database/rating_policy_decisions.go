@@ -409,7 +409,7 @@ func (d *DB) ResolveRatingConflict(ctx context.Context, user, event string, scor
 		return errors.New("rating decision is obsolete; refresh the pending choices")
 	}
 	var remembered *model.RatingGroup
-	if accept && len(remember) > 0 && remember[0] {
+	if len(remember) > 0 && remember[0] {
 		c, err := d.RatingPolicyEvent(ctx, event)
 		if err != nil {
 			return err
@@ -422,9 +422,20 @@ func (d *DB) ResolveRatingConflict(ctx context.Context, user, event string, scor
 			return err
 		}
 		remembered.Revision++
-		remembered.ManualScore = &score
-		remembered.Policy.ValueSource = "joint"
-		remembered.Override.ValueSource = "joint"
+		if accept {
+			remembered.ManualScore = &score
+			remembered.Policy.ValueSource = "joint"
+			remembered.Override.ValueSource = "joint"
+		} else {
+			if c.Remote != nil {
+				rem := *c.Remote
+				remembered.ManualScore = &rem
+			}
+			remembered.Policy.ValueSource = "joint"
+			remembered.Override.ValueSource = "joint"
+			remembered.Policy.Overwrite = "preserve"
+			remembered.Override.Overwrite = "preserve"
+		}
 	}
 	tx, err := d.db.BeginTx(ctx, nil)
 	if err != nil {
